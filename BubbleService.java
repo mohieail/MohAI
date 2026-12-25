@@ -14,6 +14,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.content.SharedPreferences;
 import java.io.InputStream;
+import java.io.File;
+import android.content.ContentValues;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.MediaRecorder;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.provider.MediaStore;
+import android.util.DisplayMetrics;
 import java.util.Scanner;
 import android.widget.Toast;
 import java.util.Locale;
@@ -21,6 +30,100 @@ import java.util.Random;
 
 public class BubbleService extends Service {
     private static BubbleService live;
+
+    // تسجيل الشاشة مع صوت الميكروفون
+    public static class Recorder extends Service {
+        static Recorder running;
+        private MediaRecorder recorder;
+        private MediaProjection projection;
+        private VirtualDisplay display;
+        private ParcelFileDescriptor file;
+        private boolean started;
+
+        @Override
+        public int onStartCommand(Intent intent, int flags, int id) {
+            if (intent == null || "stop".equals(intent.getAction()) || running != null) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            running = this;
+            getSystemService(NotificationManager.class).createNotificationChannel(
+                    new NotificationChannel("rec", "تسجيل الشاشة", NotificationManager.IMPORTANCE_LOW));
+            PendingIntent stop = PendingIntent.getService(this, 0, new Intent(this, Recorder.class).setAction("stop"),
+                    PendingIntent.FLAG_IMMUTABLE);
+            Notification n = new Notification.Builder(this, "rec").setSmallIcon(R.drawable.robot)
+                    .setContentTitle("جارٍ تسجيل الشاشة").setContentText("اضغط هنا للإيقاف").setContentIntent(stop).build();
+            if (Build.VERSION.SDK_INT >= 30) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                    | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+            else startForeground(2, n);
+            try {
+                DisplayMetrics m = new DisplayMetrics();
+                getSystemService(WindowManager.class).getDefaultDisplay().getRealMetrics(m);
+                float scale = Math.min(1f, 1080f / Math.min(m.widthPixels, m.heightPixels));
+                int w = (int) (m.widthPixels * scale) / 2 * 2, h = (int) (m.heightPixels * scale) / 2 * 2;
+                String name = "robot-" + System.currentTimeMillis() + ".mp4";
+                recorder = new MediaRecorder();
+                recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+                recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
+                recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Video.Media.DISPLAY_NAME, name);
+                    v.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+                    v.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Robot");
+                    file = getContentResolver().openFileDescriptor(
+                            getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v), "w");
+                    recorder.setOutputFile(file.getFileDescriptor());
+                } else {
+                    recorder.setOutputFile(new File(getExternalFilesDir(null), name).getPath());
+                }
+                recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
+                recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+                recorder.setVideoSize(w, h);
+                recorder.setVideoFrameRate(30);
+                recorder.setVideoEncodingBitRate(10_000_000);
+                recorder.setAudioSamplingRate(44100);
+                recorder.setAudioEncodingBitRate(128_000);
+                recorder.prepare();
+                projection = getSystemService(MediaProjectionManager.class)
+                        .getMediaProjection(intent.getIntExtra("code", 0), intent.getParcelableExtra("data"));
+                projection.registerCallback(new MediaProjection.Callback() {
+                    @Override
+                    public void onStop() { stopSelf(); }
+                }, new Handler(Looper.getMainLooper()));
+                display = projection.createVirtualDisplay("robot", w, h, m.densityDpi,
+                        DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, recorder.getSurface(), null, null);
+                recorder.start();
+                started = true;
+            } catch (Exception e) {
+                Toast.makeText(this, "تعذر بدء التسجيل", Toast.LENGTH_LONG).show();
+                stopSelf();
+            }
+            return START_NOT_STICKY;
+        }
+
+        @Override
+        public void onDestroy() {
+            running = null;
+            if (started) {
+                started = false;
+                try {
+                    recorder.stop();
+                    Toast.makeText(this, "حُفظ التسجيل في Movies/Robot", Toast.LENGTH_LONG).show();
+                } catch (RuntimeException e) {
+                    Toast.makeText(this, "التسجيل قصير جداً ولم يُحفظ", Toast.LENGTH_LONG).show();
+                }
+            }
+            if (recorder != null) recorder.release();
+            if (display != null) display.release();
+            if (projection != null) projection.stop();
+            try { if (file != null) file.close(); } catch (java.io.IOException ignored) { }
+            super.onDestroy();
+        }
+
+        @Override
+        public IBinder onBind(Intent i) { return null; }
+    }
     private static boolean hidden;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://openrouter.ai">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://openrouter.ai">
 <title>روبوتي المساعد</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
@@ -51,13 +51,16 @@ details>*{display:block;margin:8px 0;max-width:100%}
 #hello{margin:auto;text-align:center;font-size:22px}
 #chat .row{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:6px}
 #chat .row button,#chat .row input{border:0}
+#kind{display:none}
+#thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#thumbs button{padding:6px}#thumbs img{width:100%;height:84px}#thumbs .on{border:3px solid var(--brand)}
 </style>
 </head>
 <body>
 <main><h1>روبوتي المساعد</h1><p>اضغط على الروبوت لتسأله. يمكنك سحبه إلى أي مكان.</p></main>
 <button id="bot" aria-label="فتح المساعد"><img src="icon.svg" alt=""></button>
 <div id="panel" hidden>
-  <header><button id="menu" aria-label="القائمة">☰</button><div><b>روبوتي</b><small id="net"></small></div><button id="new">محادثة جديدة</button><button id="close" aria-label="إغلاق">✕</button></header>
+  <header><button id="menu" aria-label="القائمة">☰</button><div><b>روبوتي</b><small id="net"></small></div><button id="screen" aria-label="تسجيل الشاشة">🔴</button><button id="new">محادثة جديدة</button><button id="close" aria-label="إغلاق">✕</button></header>
   <nav hidden><button data-t="chat" class="on">المحادثة</button><button data-t="lib">المحفوظات</button><button data-t="code">فحص الكود</button><button data-t="set">الإعدادات</button></nav>
   <section id="chat">
     <div id="log" aria-live="polite"></div>
@@ -76,7 +79,7 @@ details>*{display:block;margin:8px 0;max-width:100%}
     <label>أضف ملف معرفة (txt أو md أو json) <input type="file" id="kfile" accept=".txt,.md,.json" multiple></label>
     <button id="wipe">حذف البيانات المحفوظة</button>
     <b>شكل الروبوت (يظهر عند الخروج من التطبيق)</b>
-    <label>النوع <select id="kind"><option value="">روبوت</option><option value="dog">كلب آلي</option><option value="bear">دب آلي</option><option value="desk">روبوت مكتب</option></select></label>
+    <label>النوع <select id="kind"><option value="">روبوت</option><option value="astro">رائد فضاء</option><option value="rover">مستكشف</option><option value="float">طائر</option><option value="hoodie">بسترة</option><option value="heart">قلب</option><option value="dog">كلب آلي</option><option value="bear">دب آلي</option><option value="desk">روبوت مكتب</option></select></label>
     <label>الجسم <input id="body" type="color" value="#f4f8fa"> الملابس <input id="wear" type="color" value="#c0392b"> الحذاء <input id="shoe" type="color" value="#0b7a75"></label>
     <label>شكل الحذاء <select id="boot"><option value="">رياضي</option><option value="boots">جزمة</option><option value="skates">عجلات</option></select></label>
     <label><input id="glasses" type="checkbox"> نظارة</label>
@@ -225,6 +228,27 @@ Object.keys(defaults).filter(k => k !== 'path').forEach(k => $(k).onchange = () 
   applyLook();
 });
 applyLook();
+$('screen').hidden = !window.Android;
+$('screen').onclick = () => Android.screen();
+// صور مصغرة للشخصيات من الرسم نفسه
+fetch('icon.svg').then(r => r.text()).then(svg => {
+  const box = document.createElement('div');
+  box.id = 'thumbs';
+  for (const o of $('kind').options) {
+    const b = document.createElement('button'), img = document.createElement('img');
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(svg.replace('<svg ', `<svg class="still ${o.value}" `));
+    img.alt = o.text;
+    b.className = o.value === look.kind ? 'on' : '';
+    b.append(img, o.text);
+    b.onclick = () => {
+      $('kind').value = o.value;
+      $('kind').onchange();
+      [...box.children].forEach(c => c.classList.toggle('on', c === b));
+    };
+    box.append(b);
+  }
+  $('kind').closest('label').after(box);
+});
 const pad = $('pad').getContext('2d');
 let points = look.path ? look.path.split(';').map(p => p.split(',').map(Number)) : [], drawing = false;
 function paint() {

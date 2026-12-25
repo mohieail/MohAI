@@ -7,6 +7,9 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
     <application android:label="روبوتي" android:icon="@drawable/robot" android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
@@ -20,6 +23,8 @@
         <activity android:name=".MainActivity$Quick" android:exported="false" android:taskAffinity=""
             android:excludeFromRecents="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
             android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar"/>
+        <service android:name=".BubbleService$Recorder" android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone"/>
         <service android:name=".BubbleService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="floating assistant button"/>
         </service>

@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int PICK = 1, SAVE = 2, VOICE = 3;
+    private static final int PICK = 1, SAVE = 2, VOICE = 3, SCREEN = 5;
     private WebView web;
     private ValueCallback<Uri[]> picker;
     private String pending;
@@ -159,6 +159,26 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface
+    public void screen() {
+        runOnUiThread(() -> {
+            if (BubbleService.Recorder.running != null) {
+                stopService(new Intent(this, BubbleService.Recorder.class));
+                return;
+            }
+            String mic = android.Manifest.permission.RECORD_AUDIO;
+            if (checkSelfPermission(mic) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                String[] needed = android.os.Build.VERSION.SDK_INT >= 33
+                        ? new String[]{mic, android.Manifest.permission.POST_NOTIFICATIONS} : new String[]{mic};
+                requestPermissions(needed, 4);
+                Toast.makeText(this, "اسمح ثم اضغط زر التسجيل مرة أخرى", Toast.LENGTH_LONG).show();
+                return;
+            }
+            startActivityForResult(getSystemService(android.media.projection.MediaProjectionManager.class)
+                    .createScreenCaptureIntent(), SCREEN);
+        });
+    }
+
+    @JavascriptInterface
     public void setVoice(float rate, float pitch) {
         getSharedPreferences("look", MODE_PRIVATE).edit().putFloat("rate", rate).putFloat("pitch", pitch).apply();
     }
@@ -210,7 +230,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         boolean ok = result == RESULT_OK && data != null;
-        if (request == VOICE && ok) {
+        if (request == SCREEN && ok) {
+            startForegroundService(new Intent(this, BubbleService.Recorder.class)
+                    .putExtra("code", result).putExtra("data", data));
+            close();
+        } else if (request == VOICE && ok) {
             java.util.ArrayList<String> said = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (said != null && !said.isEmpty())
                 web.evaluateJavascript("voice=true;setQuestion(" + JSONObject.quote(said.get(0)) + ")", null);
