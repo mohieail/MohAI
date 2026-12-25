@@ -1,6 +1,10 @@
 package com.robot.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.os.BatteryManager;
+import android.speech.RecognizerIntent;
+import org.json.JSONObject;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -13,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int PICK = 1, SAVE = 2;
+    private static final int PICK = 1, SAVE = 2, VOICE = 3;
     private WebView web;
     private ValueCallback<Uri[]> picker;
     private String pending;
@@ -73,7 +77,38 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        BubbleService.setHidden(true);
         if (Settings.canDrawOverlays(this)) startForegroundService(new Intent(this, BubbleService.class));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        BubbleService.setHidden(false);
+    }
+
+    @JavascriptInterface
+    public String battery() {
+        BatteryManager b = getSystemService(BatteryManager.class);
+        return "نسبة البطارية " + b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) + "%"
+                + (b.isCharging() ? "، والجهاز يشحن الآن." : ".");
+    }
+
+    @JavascriptInterface
+    public void close() {
+        runOnUiThread(() -> moveTaskToBack(true));
+    }
+
+    @JavascriptInterface
+    public void listen() {
+        runOnUiThread(() -> {
+            try {
+                startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM), VOICE);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "الإدخال الصوتي غير متوفر", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @JavascriptInterface
@@ -88,7 +123,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         boolean ok = result == RESULT_OK && data != null;
-        if (request == PICK && picker != null) {
+        if (request == VOICE && ok) {
+            java.util.ArrayList<String> said = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (said != null && !said.isEmpty())
+                web.evaluateJavascript("setQuestion(" + JSONObject.quote(said.get(0)) + ")", null);
+        } else if (request == PICK && picker != null) {
             Uri[] uris = null;
             if (ok && data.getClipData() != null) {
                 uris = new Uri[data.getClipData().getItemCount()];

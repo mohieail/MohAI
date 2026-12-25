@@ -11,7 +11,14 @@ import android.widget.ImageView;
 
 public class BubbleService extends Service {
     private WindowManager windows;
-    private ImageView bubble;
+    private static ImageView bubble;
+    private static boolean hidden;
+
+    // يختفي الروبوت ما دام التطبيق مفتوحاً حتى لا يغطي الأزرار
+    static void setHidden(boolean value) {
+        hidden = value;
+        if (bubble != null) bubble.setVisibility(value ? View.GONE : View.VISIBLE);
+    }
 
     @Override
     public void onCreate() {
@@ -53,12 +60,14 @@ public class BubbleService extends Service {
             public void onLongPress(MotionEvent e) { stopSelf(); }
         });
         bubble.setOnTouchListener((v, e) -> gestures.onTouchEvent(e));
+        setHidden(hidden);
         windows.addView(bubble, p);
     }
 
     @Override
     public void onDestroy() {
         if (bubble != null) windows.removeView(bubble);
+        bubble = null;
         super.onDestroy();
     }
 

@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <style>
-:root{color-scheme:light dark;--bg:#eef3f6;--card:#fff;--ink:#14232e;--line:#cbd8e0;--brand:#0b7a75}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1a21;--card:#182730;--ink:#e6eef2;--line:#2d414d;--brand:#2bb3a8}}
+:root{color-scheme:light dark;--bg:#f2f6f8;--card:#fff;--ink:#12222c;--soft:#5d7380;--line:#d5e1e7;--brand:#0b7a75;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d171e;--card:#17252e;--ink:#e8f0f4;--soft:#8fa6b3;--line:#263a46;--brand:#2bb3a8;--on:#06201e}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
 main{padding:24px;text-align:center}
@@ -17,26 +17,36 @@ main{padding:24px;text-align:center}
 #bot img{width:100%;pointer-events:none}
 #panel{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:4}
 [hidden]{display:none!important}
-nav{display:flex;gap:6px;padding:8px}
-nav button{flex:1}
-button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);min-width:0}
-button.go{background:var(--brand);color:#fff;border:0}
-section{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px;overflow:auto}
-#log{flex:1;overflow:auto}
-.m{white-space:pre-wrap;padding:8px 12px;margin:6px 0;border-radius:12px;background:var(--card);overflow-wrap:anywhere}
-.me{border:2px solid var(--brand)}
-.row{display:flex;gap:6px}
-.row input{flex:1}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px}
+header img{width:44px;height:44px}
+header div{flex:1;line-height:1.4}
+header small{display:block;color:var(--soft)}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--card);min-width:0}
+button.go{background:var(--brand);color:var(--on);border:0;font-weight:600}
+nav{display:flex;margin:0 12px;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft)}
+nav button.on{border-color:var(--brand);color:var(--ink);font-weight:600}
+section{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;overflow:auto;min-height:0}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:18px;background:var(--card);max-width:88%;align-self:flex-end;border-end-end-radius:4px}
+#log .m{flex-shrink:0}
+.me{background:var(--brand);color:var(--on);align-self:flex-start;border-end-end-radius:18px;border-end-start-radius:4px}
+#chips,.row{display:flex;gap:8px}
+#chips{overflow-x:auto;flex-shrink:0}
+#chips button{white-space:nowrap;color:var(--soft)}
+.row input{flex:1;border-radius:24px}
 </style>
 </head>
 <body>
 <main><h1>روبوتي المساعد</h1><p>اضغط على الروبوت لتسأله. يمكنك سحبه إلى أي مكان.</p></main>
 <button id="bot" aria-label="فتح المساعد"><img src="icon.svg" alt=""></button>
 <div id="panel" hidden>
-  <nav><button data-t="chat">المحادثة</button><button data-t="code">فحص الكود</button><button data-t="set">الإعدادات</button><button id="close" aria-label="إغلاق">✕</button></nav>
+  <header><img src="icon.svg" alt=""><div><b>روبوتي</b><small id="net"></small></div><button id="new">محادثة جديدة</button><button id="close" aria-label="إغلاق">✕</button></header>
+  <nav><button data-t="chat" class="on">المحادثة</button><button data-t="code">فحص الكود</button><button data-t="set">الإعدادات</button></nav>
   <section id="chat">
     <div id="log" aria-live="polite"></div>
-    <div class="row"><input id="q" placeholder="اكتب سؤالك"><button class="go" id="send">إرسال</button></div>
+    <div id="chips"><button>كم نسبة البطارية؟</button><button>لخّص لي هذا النص: </button><button>ترجم إلى الإنجليزية: </button><button>اكتب رسالة رسمية عن </button></div>
+    <div class="row"><button id="mic" aria-label="تحدث">🎤</button><input id="q" placeholder="اكتب سؤالك"><button class="go" id="send">إرسال</button></div>
   </section>
   <section id="code" hidden>
     <label>اختر ملف كود من هاتفك <input type="file" id="src"></label>
@@ -62,6 +72,7 @@ function say(text, me) {
   const d = document.createElement('div');
   d.className = 'm' + (me ? ' me' : '');
   d.textContent = text;
+  d.onclick = () => { if (!me && !getSelection().toString()) navigator.clipboard?.writeText(d.textContent).then(() => tip('تم النسخ')); };
   $('log').append(d);
   d.scrollIntoView();
   return d;
@@ -84,6 +95,7 @@ async function ask() {
   if (!q || $('send').disabled) return;
   $('q').value = '';
   say(q, true);
+  if (window.Android && q.length < 60 && /بطاري|الشحن|battery/i.test(q)) return answer(q, Android.battery());
   const found = search(q), key = load('key', '');
   const offline = () => say(found[0] && found[0].score >= 0.5 ? 'من بيانات الجهاز:\n' + found[0].a : 'لا أملك إجابة محفوظة لهذا السؤال. اتصل بالإنترنت ثم أعد السؤال.');
   if (!navigator.onLine) return offline();
@@ -91,19 +103,32 @@ async function ask() {
   const out = say('أفكر…');
   $('send').disabled = true;
   try {
-    const system = 'أنت "روبوتي"، مساعد دقيق ومختصر. أجب بلغة السائل عن المطلوب مباشرة. إن لم تعرف فقل ذلك.'
+    const system = 'أنت "روبوتي"، مساعد دقيق داخل تطبيق أندرويد. أجب بلغة السائل عن المطلوب مباشرة، بنص عادي دون رموز تنسيق. إن لم تعرف فقل ذلك.'
+      + ' قدرات التطبيق: روبوت عائم، إدخال صوتي، فحص أولي لملفات الكود دون إنترنت، إضافة ملفات معرفة، والإجابة دون إنترنت من البيانات المحفوظة فقط. لا يتحكم بالهاتف.'
+      + '\nالتاريخ والوقت: ' + new Date().toLocaleString('ar')
       + (found.length ? '\nمعلومات قد تفيد:\n' + found.map(e => e.q + ': ' + e.a.slice(0, 800)).join('\n') : '');
     const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'openrouter/free', messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: q }] }),
-      signal: AbortSignal.timeout(45000)
+      body: JSON.stringify({ model: 'openrouter/free', stream: true, messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: q }] }),
+      signal: AbortSignal.timeout(90000)
     });
     if (!r.ok) throw new Error(r.status === 401 ? 'المفتاح غير صحيح' : r.status === 429 ? 'انتهى الحد المجاني مؤقتاً' : 'خطأ ' + r.status);
-    const a = (await r.json()).choices?.[0]?.message?.content;
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '', a = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: {')) continue;
+        const part = JSON.parse(line.slice(6)).choices?.[0]?.delta?.content;
+        if (part) { out.textContent = a += part; out.scrollIntoView(false); }
+      }
+    }
     if (!a) throw new Error('رد فارغ');
-    out.textContent = a;
-    history = [...history, { role: 'user', content: q }, { role: 'assistant', content: a }].slice(-6);
+    remember(q, a);
     saved = [...saved.filter(e => e.q !== q), { q, a }].slice(-100);
     store('saved', saved);
   } catch (e) {
@@ -113,6 +138,25 @@ async function ask() {
     $('send').disabled = false;
   }
 }
+
+function remember(q, a) {
+  history = [...history, { role: 'user', content: q }, { role: 'assistant', content: a }].slice(-20);
+  store('history', history);
+}
+function answer(q, a) { say(a); remember(q, a); }
+function setQuestion(t) { $('q').value = t; $('q').focus(); }
+const tip = t => { $('net').textContent = t; setTimeout(status, 1500); };
+const status = () => $('net').textContent = navigator.onLine ? 'متصل' : 'دون إنترنت';
+addEventListener('online', status);
+addEventListener('offline', status);
+status();
+history = load('history', []);
+history.forEach(m => say(m.content, m.role === 'user'));
+if (!history.length) say('مرحباً! اكتب سؤالك أو اضغط الميكروفون.');
+$('new').onclick = () => { history = []; store('history', history); $('log').replaceChildren(); say('محادثة جديدة. بماذا أساعدك؟'); };
+$('chips').onclick = e => { if (e.target.tagName === 'BUTTON') { setQuestion(e.target.textContent); if (e.target.textContent.endsWith('؟')) ask(); } };
+$('mic').hidden = !window.Android;
+$('mic').onclick = () => Android.listen();
 
 const rules = [
   [/\beval\s*\(|new Function\s*\(/, 'تنفيذ نص ككود (خطر)'],
@@ -170,8 +214,8 @@ $('savekey').onclick = () => { note(store('key', $('key').value.trim()) ? 'تم 
 $('wipe').onclick = () => { try { localStorage.clear(); } catch {} mine = []; saved = []; history = []; note('تم الحذف.'); };
 $('send').onclick = ask;
 $('q').onkeydown = e => { if (e.key === 'Enter') ask(); };
-$('close').onclick = () => $('panel').hidden = true;
-document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => ['chat', 'code', 'set'].forEach(id => $(id).hidden = id !== b.dataset.t));
+$('close').onclick = () => window.Android ? Android.close() : $('panel').hidden = true;
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => ['chat', 'code', 'set'].forEach(id => { $(id).hidden = id !== b.dataset.t; document.querySelector(`[data-t=${id}]`).classList.toggle('on', id === b.dataset.t); }));
 
 let start, moved;
 const bot = $('bot');
