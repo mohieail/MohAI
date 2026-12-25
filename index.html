@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://openrouter.ai">
+<title>روبوتي المساعد</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:light dark;--bg:#eef3f6;--card:#fff;--ink:#14232e;--line:#cbd8e0;--brand:#0b7a75}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a21;--card:#182730;--ink:#e6eef2;--line:#2d414d;--brand:#2bb3a8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+main{padding:24px;text-align:center}
+#bot{position:fixed;left:16px;bottom:24px;width:68px;height:68px;border:0;background:none;padding:0;touch-action:none;z-index:3}
+#bot img{width:100%;pointer-events:none}
+#panel{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:4}
+[hidden]{display:none!important}
+nav{display:flex;gap:6px;padding:8px}
+nav button{flex:1}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);min-width:0}
+button.go{background:var(--brand);color:#fff;border:0}
+section{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px;overflow:auto}
+#log{flex:1;overflow:auto}
+.m{white-space:pre-wrap;padding:8px 12px;margin:6px 0;border-radius:12px;background:var(--card);overflow-wrap:anywhere}
+.me{border:2px solid var(--brand)}
+.row{display:flex;gap:6px}
+.row input{flex:1}
+</style>
+</head>
+<body>
+<main><h1>روبوتي المساعد</h1><p>اضغط على الروبوت لتسأله. يمكنك سحبه إلى أي مكان.</p></main>
+<button id="bot" aria-label="فتح المساعد"><img src="icon.svg" alt=""></button>
+<div id="panel" hidden>
+  <nav><button data-t="chat">المحادثة</button><button data-t="code">فحص الكود</button><button data-t="set">الإعدادات</button><button id="close" aria-label="إغلاق">✕</button></nav>
+  <section id="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="row"><input id="q" placeholder="اكتب سؤالك"><button class="go" id="send">إرسال</button></div>
+  </section>
+  <section id="code" hidden>
+    <label>اختر ملف كود من هاتفك <input type="file" id="src"></label>
+    <div id="report" class="m">يعمل الفحص دون إنترنت.</div>
+    <button class="go" id="save" hidden>تنزيل النسخة المنظفة</button>
+  </section>
+  <section id="set" hidden>
+    <label>مفتاح OpenRouter المجاني (يبقى في هاتفك فقط)</label>
+    <div class="row"><input id="key" type="password" autocomplete="off"><button class="go" id="savekey">حفظ</button></div>
+    <label>أضف ملف معرفة (txt أو md أو json) <input type="file" id="kfile" accept=".txt,.md,.json" multiple></label>
+    <button id="wipe">حذف البيانات المحفوظة</button>
+    <div id="status" class="m" hidden></div>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+let base = [], mine = load('mine', []), saved = load('saved', []), history = [];
+fetch('knowledge.json').then(r => r.json()).then(d => base = d).catch(() => say('تعذر تحميل ملف المعرفة.'));
+
+function say(text, me) {
+  const d = document.createElement('div');
+  d.className = 'm' + (me ? ' me' : '');
+  d.textContent = text;
+  $('log').append(d);
+  d.scrollIntoView();
+  return d;
+}
+
+const words = s => s.toLowerCase().replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه')
+  .split(/[^\p{L}\p{N}]+/u).map(w => w.replace(/^ال/, '')).filter(w => w.length > 1);
+
+function search(q) {
+  const wanted = new Set(words(q));
+  return [...base, ...mine, ...saved].map(e => {
+    const title = new Set(words(e.q));
+    const hits = [...wanted].filter(w => title.has(w)).length;
+    return { ...e, score: hits / Math.max(wanted.size, title.size, 1) };
+  }).filter(e => e.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+}
+
+async function ask() {
+  const q = $('q').value.trim();
+  if (!q || $('send').disabled) return;
+  $('q').value = '';
+  say(q, true);
+  const found = search(q), key = load('key', '');
+  const offline = () => say(found[0] && found[0].score >= 0.5 ? 'من بيانات الجهاز:\n' + found[0].a : 'لا أملك إجابة محفوظة لهذا السؤال. اتصل بالإنترنت ثم أعد السؤال.');
+  if (!navigator.onLine) return offline();
+  if (!key) { offline(); return say('للإجابات الذكية أضف المفتاح من الإعدادات.'); }
+  const out = say('أفكر…');
+  $('send').disabled = true;
+  try {
+    const system = 'أنت "روبوتي"، مساعد دقيق ومختصر. أجب بلغة السائل عن المطلوب مباشرة. إن لم تعرف فقل ذلك.'
+      + (found.length ? '\nمعلومات قد تفيد:\n' + found.map(e => e.q + ': ' + e.a.slice(0, 800)).join('\n') : '');
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'openrouter/free', messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: q }] }),
+      signal: AbortSignal.timeout(45000)
+    });
+    if (!r.ok) throw new Error(r.status === 401 ? 'المفتاح غير صحيح' : r.status === 429 ? 'انتهى الحد المجاني مؤقتاً' : 'خطأ ' + r.status);
+    const a = (await r.json()).choices?.[0]?.message?.content;
+    if (!a) throw new Error('رد فارغ');
+    out.textContent = a;
+    history = [...history, { role: 'user', content: q }, { role: 'assistant', content: a }].slice(-6);
+    saved = [...saved.filter(e => e.q !== q), { q, a }].slice(-100);
+    store('saved', saved);
+  } catch (e) {
+    out.textContent = 'تعذر الاتصال: ' + e.message;
+    offline();
+  } finally {
+    $('send').disabled = false;
+  }
+}
+
+const rules = [
+  [/\beval\s*\(|new Function\s*\(/, 'تنفيذ نص ككود (خطر)'],
+  [/\.innerHTML\s*=|document\.write\s*\(/, 'احتمال ثغرة XSS، استخدم textContent'],
+  [/(api[_-]?key|secret|password|token)["']?\s*[:=]\s*["'][^"']{8,}["']/i, 'مفتاح أو كلمة سر داخل الكود'],
+  [/http:\/\/(?!localhost|127\.|www\.w3\.org)/, 'رابط غير مشفر، استخدم https'],
+  [/\b(SELECT|INSERT|UPDATE|DELETE)\b.*["'`]\s*\+/i, 'احتمال حقن SQL']
+];
+let cleaned = '', fileName = '';
+
+$('src').onchange = async () => {
+  const f = $('src').files[0];
+  if (!f) return;
+  if (f.size > 500000) return $('report').textContent = 'الملف كبير. الحد 500 كيلوبايت.';
+  const text = await f.text(), lines = text.split('\n'), found = [];
+  lines.forEach((l, i) => rules.forEach(([re, msg]) => { if (re.test(l)) found.push(`سطر ${i + 1}: ${msg}`); }));
+  const names = new Set([...text.matchAll(/\b(?:function|const|let|var|class|def)\s+([A-Za-z_]\w*)/g)].map(m => m[1]));
+  names.forEach(n => { if (text.match(new RegExp(`\\b${n}\\b`, 'g')).length === 1) found.push(`"${n}" معرّف ولا يظهر استخدامه في هذا الملف (راجعه قبل حذفه)`); });
+  let prev = '', removed = 0;
+  cleaned = lines.filter(l => {
+    const junk = /\.(js|ts|jsx|tsx|html)$/i.test(f.name) && /^\s*(console\.(log|debug)\([^()`]*\)|debugger)\s*;?\s*$/.test(l) && /(^|[;{}])$/.test(prev);
+    if (junk) removed++; else if (l.trim()) prev = l.trim();
+    return !junk;
+  }).join('\n');
+  fileName = f.name;
+  $('report').textContent = (found.join('\n') || 'لم تظهر مشاكل من الأنواع المفحوصة.') + `\n\nأسطر تصحيح يمكن حذفها: ${removed}`;
+  $('save').hidden = !removed;
+};
+
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([cleaned]));
+  a.download = 'clean-' + fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+const note = t => { $('status').textContent = t; $('status').hidden = false; };
+$('kfile').onchange = async () => {
+  let added = 0;
+  for (const f of $('kfile').files) {
+    try {
+      const t = await f.text();
+      const items = f.name.endsWith('.json') ? JSON.parse(t)
+        : t.split(/\n\s*\n/).filter(p => p.trim()).map(p => ({ q: p.trim().split('\n')[0], a: p.trim() }));
+      const good = items.filter(e => typeof e?.q === 'string' && typeof e?.a === 'string');
+      if (!store('mine', [...mine, ...good])) return note('مساحة التخزين ممتلئة.');
+      mine.push(...good);
+      added += good.length;
+    } catch { return note('ملف غير صالح: ' + f.name); }
+  }
+  note('أضيفت ' + added + ' معلومة.');
+};
+$('savekey').onclick = () => { note(store('key', $('key').value.trim()) ? 'تم الحفظ.' : 'تعذر الحفظ.'); $('key').value = ''; };
+$('wipe').onclick = () => { try { localStorage.clear(); } catch {} mine = []; saved = []; history = []; note('تم الحذف.'); };
+$('send').onclick = ask;
+$('q').onkeydown = e => { if (e.key === 'Enter') ask(); };
+$('close').onclick = () => $('panel').hidden = true;
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => ['chat', 'code', 'set'].forEach(id => $(id).hidden = id !== b.dataset.t));
+
+let start, moved;
+const bot = $('bot');
+bot.onpointerdown = e => { start = [e.clientX - bot.offsetLeft, e.clientY - bot.offsetTop, e.clientX, e.clientY]; moved = false; bot.setPointerCapture(e.pointerId); };
+bot.onpointermove = e => {
+  if (!start || Math.hypot(e.clientX - start[2], e.clientY - start[3]) < 8) return;
+  moved = true;
+  bot.style.left = Math.min(Math.max(e.clientX - start[0], 0), innerWidth - 68) + 'px';
+  bot.style.top = Math.min(Math.max(e.clientY - start[1], 0), innerHeight - 68) + 'px';
+  bot.style.bottom = 'auto';
+};
+bot.onpointerup = bot.onpointercancel = () => start = null;
+bot.onclick = () => { if (!moved) $('panel').hidden = false; };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
