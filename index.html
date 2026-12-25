@@ -39,19 +39,26 @@ section{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;overflow
 #chips{overflow-x:auto;flex-shrink:0}
 #chips button{white-space:nowrap;color:var(--soft)}
 .row input{flex:1;border-radius:24px}
+nav{position:fixed;inset:0 0 0 auto;inset-inline-start:0;inset-inline-end:auto;width:75%;flex-direction:column;justify-content:flex-start;gap:6px;margin:0;padding:24px 12px;background:var(--card);box-shadow:0 0 0 100vmax #0007;z-index:5}
+nav button{flex:none;text-align:start;border:0;border-radius:12px}
+nav button.on{background:var(--bg)}
+header button,.row button,.row input,#chips button{border-radius:24px}
+#log .m:not(.me){background:none;max-width:100%}
+canvas{width:150px;height:300px;align-self:center;border:2px solid var(--line);border-radius:16px;touch-action:none}
 </style>
 </head>
 <body>
 <main><h1>روبوتي المساعد</h1><p>اضغط على الروبوت لتسأله. يمكنك سحبه إلى أي مكان.</p></main>
 <button id="bot" aria-label="فتح المساعد"><img src="icon.svg" alt=""></button>
 <div id="panel" hidden>
-  <header><img src="icon.svg" alt=""><div><b>روبوتي</b><small id="net"></small></div><button id="new">محادثة جديدة</button><button id="close" aria-label="إغلاق">✕</button></header>
-  <nav><button data-t="chat" class="on">المحادثة</button><button data-t="code">فحص الكود</button><button data-t="set">الإعدادات</button></nav>
+  <header><button id="menu" aria-label="القائمة">☰</button><div><b>روبوتي</b><small id="net"></small></div><button id="new">محادثة جديدة</button><button id="close" aria-label="إغلاق">✕</button></header>
+  <nav hidden><button data-t="chat" class="on">المحادثة</button><button data-t="lib">المحفوظات</button><button data-t="code">فحص الكود</button><button data-t="set">الإعدادات</button></nav>
   <section id="chat">
     <div id="log" aria-live="polite"></div>
     <div id="chips"><button>كم نسبة البطارية؟</button><button>لخّص لي هذا النص: </button><button>ترجم إلى الإنجليزية: </button><button>اكتب رسالة رسمية عن </button></div>
     <div class="row"><button id="mic" aria-label="تحدث">🎤</button><input id="q" placeholder="اكتب سؤالك"><button class="go" id="send">إرسال</button></div>
   </section>
+  <section id="lib" hidden><input id="find" placeholder="ابحث في المحفوظات"><div id="items"></div></section>
   <section id="code" hidden>
     <label>اختر ملف كود من هاتفك <input type="file" id="src"></label>
     <div id="report" class="m">يعمل الفحص دون إنترنت.</div>
@@ -63,11 +70,21 @@ section{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;overflow
     <label>أضف ملف معرفة (txt أو md أو json) <input type="file" id="kfile" accept=".txt,.md,.json" multiple></label>
     <button id="wipe">حذف البيانات المحفوظة</button>
     <b>شكل الروبوت (يظهر عند الخروج من التطبيق)</b>
+    <label>النوع <select id="kind"><option value="">روبوت</option><option value="dog">كلب آلي</option><option value="bear">دب آلي</option><option value="desk">روبوت مكتب</option></select></label>
+    <label>الجسم <input id="body" type="color" value="#f4f8fa"> الملابس <input id="wear" type="color" value="#c0392b"> الحذاء <input id="shoe" type="color" value="#0b7a75"></label>
+    <label>شكل الحذاء <select id="boot"><option value="">رياضي</option><option value="boots">جزمة</option><option value="skates">عجلات</option></select></label>
+    <label><input id="glasses" type="checkbox"> نظارة</label>
     <label>اللون <select id="color"><option value="">أخضر</option><option value="blue">أزرق</option><option value="purple">بنفسجي</option><option value="red">أحمر</option><option value="black">أسود</option></select></label>
     <label>الرأس <select id="shape"><option value="">ناعم</option><option value="square">مربع</option><option value="circle">دائري</option></select></label>
     <label>الملابس <select id="outfit"><option value="">بدون</option><option value="cap">قبعة</option><option value="crown">تاج</option><option value="suit">بدلة رسمية</option><option value="scarf">وشاح</option></select></label>
     <label>الحجم <input id="size" type="range" min="60" max="180" value="100"></label>
-    <label><input id="move" type="checkbox" checked> الحركة التلقائية</label>
+    <label>الحركة <select id="mode"><option value="calm">هادئة</option><option value="active">نشطة</option><option value="path">على مساري</option><option value="still">متوقفة</option></select></label>
+    <small>ارسم المسار بإصبعك داخل الإطار، ثم اختر «على مساري».</small><canvas id="pad" width="150" height="300"></canvas>
+    <b>الصوت</b>
+    <label>نطق الردود <select id="talk"><option value="voice">عند السؤال بالصوت</option><option value="all">دائماً</option><option value="off">لا</option></select></label>
+    <label>السرعة <input id="rate" type="range" min="0.5" max="1.8" step="0.1" value="1"></label>
+    <label>حدة الصوت <input id="pitch" type="range" min="0.5" max="1.8" step="0.1" value="1"></label>
+    <button id="hush">إيقاف الكلام</button>
     <label>المظهر <select id="theme"><option value="">حسب الهاتف</option><option value="light">نهاري</option><option value="dark">ليلي</option></select></label>
     <b>موعد جديد</b>
     <input id="etitle" placeholder="عنوان الموعد"><input id="etime" type="datetime-local"><button id="eadd">إضافة إلى التقويم</button>
@@ -159,7 +176,7 @@ async function ask() {
 
 let voice = false;
 function remember(q, a) {
-  if (voice && window.Android) Android.speak(a);
+  if (window.Android && (look.talk === 'all' || (voice && look.talk !== 'off'))) Android.speak(a);
   voice = false;
   history = [...history, { role: 'user', content: q }, { role: 'assistant', content: a }].slice(-20);
   store('history', history);
@@ -185,18 +202,59 @@ function command(q) {
     return String(op === '+' ? a + b : op === '-' ? a - b : op === '*' || op === '×' ? a * b : b ? a / b : 'لا يمكن القسمة على صفر');
   }
 }
-let look = load('look', { color: '', shape: '', outfit: '', size: 100, move: true, theme: '' });
+const defaults = { kind: '', color: '', shape: '', outfit: '', boot: '', glasses: false, body: '#f4f8fa', wear: '#c0392b', shoe: '#0b7a75', size: 100, mode: 'calm', theme: '', talk: 'voice', rate: 1, pitch: 1, path: '' };
+let look = { ...defaults, ...load('look', {}) };
 function applyLook() {
-  for (const k in look) if ($(k)) $(k)[k === 'move' ? 'checked' : 'value'] = look[k];
+  for (const k in look) if ($(k) && k !== 'path') $(k)[k === 'glasses' ? 'checked' : 'value'] = look[k];
   document.documentElement.dataset.theme = look.theme;
-  if (window.Android) Android.setLook([look.color, look.shape, look.outfit].join(' '), +look.size, look.move);
+  if (!window.Android) return;
+  const classes = [look.kind, look.color, look.shape, look.outfit, look.boot, look.glasses ? 'glasses' : ''].join(' ');
+  Android.setLook(classes, `--body:${look.body};--wear:${look.wear};--shoe:${look.shoe}`, +look.size, look.mode, look.path);
+  Android.setVoice(+look.rate, +look.pitch);
 }
-['color', 'shape', 'outfit', 'size', 'move', 'theme'].forEach(k => $(k).onchange = () => {
-  look[k] = k === 'move' ? $(k).checked : $(k).value;
+Object.keys(defaults).filter(k => k !== 'path').forEach(k => $(k).onchange = () => {
+  look[k] = k === 'glasses' ? $(k).checked : $(k).value;
   store('look', look);
   applyLook();
 });
 applyLook();
+const pad = $('pad').getContext('2d');
+let points = look.path ? look.path.split(';').map(p => p.split(',').map(Number)) : [], drawing = false;
+function paint() {
+  pad.clearRect(0, 0, 150, 300);
+  pad.strokeStyle = '#0b7a75';
+  pad.lineWidth = 3;
+  pad.beginPath();
+  points.forEach(([x, y]) => pad.lineTo(x * 150, y * 300));
+  pad.stroke();
+}
+function addPoint(e) {
+  const r = $('pad').getBoundingClientRect();
+  const p = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height].map(v => +Math.min(1, Math.max(0, v)).toFixed(2));
+  const last = points.at(-1);
+  if (points.length < 30 && (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 0.08)) points.push(p);
+  paint();
+}
+$('pad').onpointerdown = e => { points = []; drawing = true; $('pad').setPointerCapture(e.pointerId); addPoint(e); };
+$('pad').onpointermove = e => drawing && addPoint(e);
+$('pad').onpointerup = () => { drawing = false; look.path = points.join(';'); store('look', look); applyLook(); };
+paint();
+$('hush').onclick = () => window.Android && Android.speak(' ');
+function library() {
+  const term = $('find').value.trim();
+  $('items').replaceChildren(...saved.filter(e => (e.q + e.a).includes(term)).reverse().map(e => {
+    const d = document.createElement('details'), t = document.createElement('summary'), a = document.createElement('div'), x = document.createElement('button');
+    d.className = 'm';
+    t.textContent = e.q;
+    a.textContent = e.a;
+    x.textContent = 'حذف';
+    x.onclick = () => { saved = saved.filter(s => s !== e); store('saved', saved); library(); };
+    d.append(t, a, x);
+    return d;
+  }));
+}
+$('find').oninput = library;
+$('menu').onclick = () => document.querySelector('nav').hidden = !document.querySelector('nav').hidden;
 $('eadd').onclick = () => {
   const title = $('etitle').value.trim(), time = new Date($('etime').value).getTime();
   if (!title || !time || !window.Android) return note('اكتب العنوان والوقت (داخل تطبيق الهاتف).');
@@ -289,7 +347,7 @@ $('wipe').onclick = () => { try { localStorage.clear(); } catch {} mine = []; sa
 $('send').onclick = ask;
 $('q').onkeydown = e => { if (e.key === 'Enter') ask(); };
 $('close').onclick = () => window.Android ? Android.close() : $('panel').hidden = true;
-document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => ['chat', 'code', 'set'].forEach(id => { $(id).hidden = id !== b.dataset.t; document.querySelector(`[data-t=${id}]`).classList.toggle('on', id === b.dataset.t); }));
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => (document.querySelector('nav').hidden = true, library(), ['chat', 'lib', 'code', 'set']).forEach(id => { $(id).hidden = id !== b.dataset.t; document.querySelector(`[data-t=${id}]`).classList.toggle('on', id === b.dataset.t); }));
 
 let start, moved;
 const bot = $('bot');

@@ -46,7 +46,8 @@ public class BubbleService extends Service {
 
     private void applyLook() {
         SharedPreferences s = getSharedPreferences("look", MODE_PRIVATE);
-        look = s.getString("classes", "");
+        look = s.getString("classes", "") + ("still".equals(s.getString("mode", "calm")) ? " still" : "");
+        robot.evaluateJavascript("document.documentElement.setAttribute('style','" + s.getString("style", "") + "')", null);
         float dp = getResources().getDisplayMetrics().density;
         width = (int) (s.getInt("size", 100) * dp);
         height = width * 132 / 116;
@@ -56,8 +57,13 @@ public class BubbleService extends Service {
         act("");
     }
 
+    private int step;
+
     static void speak(String text) {
         if (live == null || !live.ready) return;
+        SharedPreferences s = live.getSharedPreferences("look", MODE_PRIVATE);
+        live.voice.setSpeechRate(s.getFloat("rate", 1));
+        live.voice.setPitch(s.getFloat("pitch", 1));
         live.voice.speak(text.substring(0, Math.min(text.length(), 3900)), TextToSpeech.QUEUE_FLUSH, null, "answer");
     }
 
@@ -79,17 +85,32 @@ public class BubbleService extends Service {
         });
     }
 
+    // حركة هادئة: أغلب الوقت في المكان، وأحياناً يتمسك بحافة الشاشة
     private final Runnable play = new Runnable() {
         @Override
         public void run() {
-            if (!speaking && !hidden && getSharedPreferences("look", MODE_PRIVATE).getBoolean("move", true) && getSystemService(PowerManager.class).isInteractive()) {
-                String[] actions = {"walk", "walk", "dance", "jump", "wave", ""};
-                String next = actions[random.nextInt(actions.length)];
+            SharedPreferences s = getSharedPreferences("look", MODE_PRIVATE);
+            String mode = s.getString("mode", "calm");
+            boolean active = mode.equals("active");
+            if (!speaking && !hidden && !mode.equals("still") && getSystemService(PowerManager.class).isInteractive()) {
                 stopMove();
-                act(next);
-                if (next.equals("walk") || next.equals("jump")) moveRobot(next.equals("jump"));
+                int maxX = Math.max(1, getResources().getDisplayMetrics().widthPixels - width);
+                int maxY = Math.max(1, getResources().getDisplayMetrics().heightPixels - height);
+                String[] path = s.getString("path", "").split(";");
+                String[] still = {"wink", "smile", "laugh", "wave", "dance", ""};
+                int pick = random.nextInt(10);
+                if (mode.equals("path") && path.length > 1) {
+                    String[] point = path[step++ % path.length].split(",");
+                    moveTo((int) (Float.parseFloat(point[0]) * maxX), (int) (Float.parseFloat(point[1]) * maxY), false, "");
+                } else if (pick == 0) {
+                    moveTo(p.x < maxX / 2 ? 0 : maxX, p.y, false, "hang");
+                } else if (active && pick < 4) {
+                    moveTo(random.nextInt(maxX), p.y, pick == 1, "");
+                } else {
+                    act(still[random.nextInt(still.length)]);
+                }
             }
-            handler.postDelayed(this, 4000);
+            handler.postDelayed(this, active ? 6000 : 11000);
         }
     };
 
@@ -97,23 +118,20 @@ public class BubbleService extends Service {
         if (move != null) move.cancel();
     }
 
-    private void moveRobot(boolean jump) {
-        int screenW = getResources().getDisplayMetrics().widthPixels;
-        int screenH = getResources().getDisplayMetrics().heightPixels;
+    private void moveTo(int x1, int y1, boolean jump, String after) {
         int x0 = p.x, y0 = p.y;
-        int x1 = random.nextInt(Math.max(1, screenW - width));
-        int y1 = jump ? random.nextInt(Math.max(1, screenH - height * 2)) + height / 2 : y0;
+        act(jump ? "jump" : "walk");
         move = ValueAnimator.ofFloat(0, 1);
-        move.setDuration(jump ? 900 : 2800);
+        move.setDuration(jump ? 900 : 3500);
         move.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();
             p.x = x0 + (int) ((x1 - x0) * t);
-            p.y = y0 + (int) ((y1 - y0) * t - (jump ? Math.sin(Math.PI * t) * height : 0));
+            p.y = y0 + (int) ((y1 - y0) * t - (jump ? Math.sin(Math.PI * t) * height / 2 : 0));
             windows.updateViewLayout(robot, p);
         });
         move.addListener(new AnimatorListenerAdapter() {
             @Override
-            public void onAnimationEnd(Animator a) { if (!speaking) act(""); }
+            public void onAnimationEnd(Animator a) { if (!speaking) act(after); }
         });
         move.start();
     }

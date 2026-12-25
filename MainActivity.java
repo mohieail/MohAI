@@ -107,10 +107,18 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface
-    public void setLook(String classes, int size, boolean move) {
-        getSharedPreferences("look", MODE_PRIVATE).edit().putString("classes", classes.replaceAll("[^a-z ]", ""))
-                .putInt("size", Math.max(60, Math.min(size, 180))).putBoolean("move", move).apply();
+    public void setLook(String classes, String style, int size, String mode, String path) {
+        getSharedPreferences("look", MODE_PRIVATE).edit()
+                .putString("classes", classes.replaceAll("[^a-z ]", ""))
+                .putString("style", style.replaceAll("[^a-z0-9#:;-]", ""))
+                .putInt("size", Math.max(60, Math.min(size, 180)))
+                .putString("mode", mode).putString("path", path.replaceAll("[^0-9.,;]", "")).apply();
         runOnUiThread(BubbleService::refresh);
+    }
+
+    @JavascriptInterface
+    public void setVoice(float rate, float pitch) {
+        getSharedPreferences("look", MODE_PRIVATE).edit().putFloat("rate", rate).putFloat("pitch", pitch).apply();
     }
 
     @JavascriptInterface
