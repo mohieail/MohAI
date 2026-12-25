@@ -1,0 +1,109 @@
+package com.robot.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.webkit.*;
+import android.widget.Toast;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+public class MainActivity extends Activity {
+    private static final String HOST = "app.local";
+    private static final int PICK = 1, SAVE = 2;
+    private WebView web;
+    private ValueCallback<Uri[]> picker;
+    private String pending;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        web.setFitsSystemWindows(true);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setAllowFileAccess(false);
+        web.addJavascriptInterface(this, "Android");
+        web.setWebViewClient(new WebViewClient() {
+            // ملفات التطبيق تُقرأ من داخله، فتعمل دون إنترنت
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                if (!HOST.equals(r.getUrl().getHost())) return null;
+                String file = r.getUrl().getPath().substring(1);
+                String type = file.endsWith(".html") ? "text/html" : file.endsWith(".svg") ? "image/svg+xml"
+                        : file.endsWith(".js") ? "text/javascript" : "application/json";
+                try {
+                    return new WebResourceResponse(type, "UTF-8", getAssets().open(file));
+                } catch (IOException e) {
+                    return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null, null);
+                }
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return !HOST.equals(r.getUrl().getHost());
+            }
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                v.evaluateJavascript("document.getElementById('panel').hidden=false;"
+                        + "document.getElementById('save').onclick=()=>Android.save(fileName,cleaned);", null);
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams p) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = callback;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                startActivityForResult(i, PICK);
+                return true;
+            }
+        });
+        setContentView(web);
+        web.loadUrl("https://" + HOST + "/index.html");
+        if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "اسمح بالظهور فوق التطبيقات ليظهر الروبوت", Toast.LENGTH_LONG).show();
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (Settings.canDrawOverlays(this)) startForegroundService(new Intent(this, BubbleService.class));
+    }
+
+    @JavascriptInterface
+    public void save(String name, String text) {
+        runOnUiThread(() -> {
+            pending = text;
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream")
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "clean-" + name), SAVE);
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        boolean ok = result == RESULT_OK && data != null;
+        if (request == PICK && picker != null) {
+            Uri[] uris = null;
+            if (ok && data.getClipData() != null) {
+                uris = new Uri[data.getClipData().getItemCount()];
+                for (int i = 0; i < uris.length; i++) uris[i] = data.getClipData().getItemAt(i).getUri();
+            } else if (ok && data.getData() != null) {
+                uris = new Uri[]{data.getData()};
+            }
+            picker.onReceiveValue(uris);
+            picker = null;
+        } else if (request == SAVE && ok && pending != null) {
+            try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                out.write(pending.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                Toast.makeText(this, "تعذر الحفظ", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+}
