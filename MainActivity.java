@@ -100,6 +100,11 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface
+    public void speak(String text) {
+        runOnUiThread(() -> BubbleService.speak(text));
+    }
+
+    @JavascriptInterface
     public void listen() {
         runOnUiThread(() -> {
             try {
@@ -126,7 +131,7 @@ public class MainActivity extends Activity {
         if (request == VOICE && ok) {
             java.util.ArrayList<String> said = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (said != null && !said.isEmpty())
-                web.evaluateJavascript("setQuestion(" + JSONObject.quote(said.get(0)) + ")", null);
+                web.evaluateJavascript("voice=true;setQuestion(" + JSONObject.quote(said.get(0)) + ")", null);
         } else if (request == PICK && picker != null) {
             Uri[] uris = null;
             if (ok && data.getClipData() != null) {

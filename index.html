@@ -139,7 +139,10 @@ async function ask() {
   }
 }
 
+let voice = false;
 function remember(q, a) {
+  if (voice && window.Android) Android.speak(a);
+  voice = false;
   history = [...history, { role: 'user', content: q }, { role: 'assistant', content: a }].slice(-20);
   store('history', history);
 }
