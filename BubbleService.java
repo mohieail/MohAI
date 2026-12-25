@@ -142,7 +142,7 @@ public class BubbleService extends Service {
         getSystemService(NotificationManager.class).createNotificationChannel(
                 new NotificationChannel("bot", "الروبوت العائم", NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(this, "bot").setSmallIcon(R.drawable.robot)
-                .setContentTitle("روبوتي يعمل").setContentText("اضغط مطولاً على الروبوت لإخفائه").build();
+                .setContentTitle("روبوتي يعمل").setContentText("اضغط للمحادثة، ومطولاً للإعدادات").build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1, n);
 
@@ -182,11 +182,14 @@ public class BubbleService extends Service {
             }
             @Override
             public boolean onSingleTapUp(MotionEvent e) {
-                startActivity(new Intent(BubbleService.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                startActivity(new Intent(BubbleService.this, MainActivity.Quick.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return true;
             }
             @Override
-            public void onLongPress(MotionEvent e) { stopSelf(); }
+            public void onLongPress(MotionEvent e) {
+                startActivity(new Intent(BubbleService.this, MainActivity.class)
+                        .putExtra("tab", "set").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }
         });
         robot.setOnTouchListener((v, e) -> { gestures.onTouchEvent(e); return true; });
         windows.addView(robot, p);

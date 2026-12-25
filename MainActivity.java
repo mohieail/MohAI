@@ -24,6 +24,26 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> picker;
     private String pending;
 
+    // نافذة محادثة صغيرة تظهر فوق التطبيق المفتوح
+    public static class Quick extends MainActivity {
+        @Override
+        protected void onCreate(Bundle state) {
+            super.onCreate(state);
+            getWindow().setLayout(-1, (int) (getResources().getDisplayMetrics().heightPixels * 0.65));
+            getWindow().setGravity(android.view.Gravity.BOTTOM);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        showTab(intent.getStringExtra("tab"));
+    }
+
+    private void showTab(String tab) {
+        if ("set".equals(tab)) web.evaluateJavascript("document.querySelector('[data-t=set]').click()", null);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -55,6 +75,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 v.evaluateJavascript("document.getElementById('panel').hidden=false;"
                         + "document.getElementById('save').onclick=()=>Android.save(fileName,cleaned);", null);
+                showTab(getIntent().getStringExtra("tab"));
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -98,7 +119,10 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface
     public void close() {
-        runOnUiThread(() -> moveTaskToBack(true));
+        runOnUiThread(() -> {
+            if (this instanceof Quick) finish();
+            else moveTaskToBack(true);
+        });
     }
 
     @JavascriptInterface
@@ -114,6 +138,13 @@ public class MainActivity extends Activity {
                 .putInt("size", Math.max(60, Math.min(size, 180)))
                 .putString("mode", mode).putString("path", path.replaceAll("[^0-9.,;]", "")).apply();
         runOnUiThread(BubbleService::refresh);
+    }
+
+    @JavascriptInterface
+    public void robot(boolean visible) {
+        Intent service = new Intent(this, BubbleService.class);
+        if (visible) startForegroundService(service);
+        else stopService(service);
     }
 
     @JavascriptInterface

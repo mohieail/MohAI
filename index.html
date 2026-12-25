@@ -45,6 +45,12 @@ nav button.on{background:var(--bg)}
 header button,.row button,.row input,#chips button{border-radius:24px}
 #log .m:not(.me){background:none;max-width:100%}
 canvas{width:150px;height:300px;align-self:center;border:2px solid var(--line);border-radius:16px;touch-action:none}
+summary{font-weight:600;padding:6px;cursor:pointer}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+details>*{display:block;margin:8px 0;max-width:100%}
+#hello{margin:auto;text-align:center;font-size:22px}
+#chat .row{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:6px}
+#chat .row button,#chat .row input{border:0}
 </style>
 </head>
 <body>
@@ -106,6 +112,7 @@ function say(text, me) {
   const d = document.createElement('div');
   d.className = 'm' + (me ? ' me' : '');
   d.textContent = text;
+  $('hello')?.remove();
   d.onclick = () => { if (!me && !getSelection().toString()) navigator.clipboard?.writeText(d.textContent).then(() => tip('تم النسخ')); };
   $('log').append(d);
   d.scrollIntoView();
@@ -239,6 +246,25 @@ $('pad').onpointerdown = e => { points = []; drawing = true; $('pad').setPointer
 $('pad').onpointermove = e => drawing && addPoint(e);
 $('pad').onpointerup = () => { drawing = false; look.path = points.join(';'); store('look', look); applyLook(); };
 paint();
+// كل قسم من الإعدادات داخل صف يُطوى
+let group;
+[...$('set').children].forEach(el => {
+  if (el.id === 'status') return;
+  if (!group || el.tagName === 'B') {
+    group = document.createElement('details');
+    group.append(document.createElement('summary'));
+    group.firstChild.textContent = el.tagName === 'B' ? el.textContent : 'المفتاح والمعرفة';
+    $('set').insertBefore(group, el);
+    if (el.tagName === 'B') return el.remove();
+  }
+  group.append(el);
+});
+if (window.Android) for (const [text, on] of [['إظهار الروبوت العائم', true], ['إخفاء الروبوت العائم', false]]) {
+  const b = document.createElement('button');
+  b.textContent = text;
+  b.onclick = () => Android.robot(on);
+  $('set').prepend(b);
+}
 $('hush').onclick = () => window.Android && Android.speak(' ');
 function library() {
   const term = $('find').value.trim();
@@ -284,8 +310,14 @@ addEventListener('offline', status);
 status();
 history = load('history', []);
 history.forEach(m => say(m.content, m.role === 'user'));
-if (!history.length) say('مرحباً! اكتب سؤالك أو اضغط الميكروفون.');
-$('new').onclick = () => { history = []; store('history', history); $('log').replaceChildren(); say('محادثة جديدة. بماذا أساعدك؟'); };
+function hello() {
+  const h = document.createElement('div');
+  h.id = 'hello';
+  h.textContent = 'مرحباً 👋 بماذا أساعدك؟';
+  $('log').append(h);
+}
+if (!history.length) hello();
+$('new').onclick = () => { history = []; store('history', history); $('log').replaceChildren(); hello(); };
 $('chips').onclick = e => { if (e.target.tagName === 'BUTTON') { setQuestion(e.target.textContent); if (e.target.textContent.endsWith('؟')) ask(); } };
 $('mic').hidden = !window.Android;
 $('mic').onclick = () => Android.listen();

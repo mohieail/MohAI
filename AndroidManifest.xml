@@ -15,6 +15,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".MainActivity$Quick" android:exported="false" android:taskAffinity=""
+            android:excludeFromRecents="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar"/>
         <service android:name=".BubbleService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="floating assistant button"/>
         </service>
