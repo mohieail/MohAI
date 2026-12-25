@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://openrouter.ai">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://openrouter.ai">
 <title>روبوتي المساعد</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
@@ -62,7 +62,7 @@ details>*{display:block;margin:8px 0;max-width:100%}
   <section id="chat">
     <div id="log" aria-live="polite"></div>
     <div id="chips"><button>كم نسبة البطارية؟</button><button>لخّص لي هذا النص: </button><button>ترجم إلى الإنجليزية: </button><button>اكتب رسالة رسمية عن </button></div>
-    <div class="row"><button id="mic" aria-label="تحدث">🎤</button><input id="q" placeholder="اكتب سؤالك"><button class="go" id="send">إرسال</button></div>
+    <div class="row"><button id="rec" aria-label="تسجيل صوتي">⏺️</button><button id="mic" aria-label="تحدث">🎤</button><input id="q" placeholder="اكتب سؤالك"><button class="go" id="send">إرسال</button></div>
   </section>
   <section id="lib" hidden><input id="find" placeholder="ابحث في المحفوظات"><div id="items"></div></section>
   <section id="code" hidden>
@@ -265,6 +265,46 @@ if (window.Android) for (const [text, on] of [['إظهار الروبوت الع
   b.onclick = () => Android.robot(on);
   $('set').prepend(b);
 }
+// رسائل صوتية تُحفظ في الهاتف
+const voices = new Promise((ok, fail) => {
+  const r = indexedDB.open('voices');
+  r.onupgradeneeded = () => r.result.createObjectStore('v', { autoIncrement: true });
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => fail(r.error);
+});
+const table = async mode => (await voices).transaction('v', mode).objectStore('v');
+function showVoice(blob, id) {
+  const d = say('', true), audio = document.createElement('audio'), x = document.createElement('button');
+  audio.controls = true;
+  audio.src = URL.createObjectURL(blob);
+  x.textContent = 'حذف';
+  x.onclick = async () => { (await table('readwrite')).delete(id); URL.revokeObjectURL(audio.src); d.remove(); };
+  d.append(audio, x);
+}
+table('readonly').then(t => t.openCursor().onsuccess = e => {
+  const c = e.target.result;
+  if (c) { showVoice(c.value, c.key); c.continue(); }
+});
+let recorder;
+$('rec').onclick = async () => {
+  if (recorder) return recorder.stop();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), parts = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => parts.push(e.data);
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(parts, { type: recorder.mimeType });
+      recorder = null;
+      $('rec').textContent = '⏺️';
+      const add = (await table('readwrite')).add(blob);
+      add.onsuccess = () => showVoice(blob, add.result);
+    };
+    recorder.start();
+    $('rec').textContent = '⏹️';
+  } catch { say('اسمح للتطبيق باستخدام الميكروفون، ثم اضغط زر التسجيل مرة أخرى.'); }
+};
+document.addEventListener('visibilitychange', () => document.hidden && recorder?.stop());
 $('hush').onclick = () => window.Android && Android.speak(' ');
 function library() {
   const term = $('find').value.trim();
@@ -375,7 +415,7 @@ $('kfile').onchange = async () => {
   note('أضيفت ' + added + ' معلومة.');
 };
 $('savekey').onclick = () => { note(store('key', $('key').value.trim()) ? 'تم الحفظ.' : 'تعذر الحفظ.'); $('key').value = ''; };
-$('wipe').onclick = () => { try { localStorage.clear(); } catch {} mine = []; saved = []; history = []; note('تم الحذف.'); };
+$('wipe').onclick = () => { try { localStorage.clear(); } catch {} mine = []; saved = []; history = []; table('readwrite').then(t => t.clear()); $('log').replaceChildren(); note('تم الحذف.'); };
 $('send').onclick = ask;
 $('q').onkeydown = e => { if (e.key === 'Enter') ask(); };
 $('close').onclick = () => window.Android ? Android.close() : $('panel').hidden = true;

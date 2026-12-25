@@ -80,6 +80,17 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public void onPermissionRequest(PermissionRequest r) {
+                String mic = android.Manifest.permission.RECORD_AUDIO;
+                if (HOST.equals(r.getOrigin().getHost())
+                        && checkSelfPermission(mic) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                } else {
+                    r.deny();
+                    requestPermissions(new String[]{mic}, 4);
+                }
+            }
+            @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams p) {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = callback;
