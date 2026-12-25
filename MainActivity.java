@@ -3,6 +3,8 @@ package com.robot.app;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.os.BatteryManager;
+import android.provider.AlarmClock;
+import android.provider.CalendarContract;
 import android.speech.RecognizerIntent;
 import org.json.JSONObject;
 import android.content.Intent;
@@ -102,6 +104,36 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void speak(String text) {
         runOnUiThread(() -> BubbleService.speak(text));
+    }
+
+    @JavascriptInterface
+    public void setLook(String classes, int size, boolean move) {
+        getSharedPreferences("look", MODE_PRIVATE).edit().putString("classes", classes.replaceAll("[^a-z ]", ""))
+                .putInt("size", Math.max(60, Math.min(size, 180))).putBoolean("move", move).apply();
+        runOnUiThread(BubbleService::refresh);
+    }
+
+    @JavascriptInterface
+    public void alarm(int hour, int minute) {
+        open(new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, hour)
+                .putExtra(AlarmClock.EXTRA_MINUTES, minute));
+    }
+
+    @JavascriptInterface
+    public void event(String title, String millis) {
+        open(new Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+                .putExtra(CalendarContract.Events.TITLE, title)
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, Long.parseLong(millis)));
+    }
+
+    private void open(Intent intent) {
+        runOnUiThread(() -> {
+            try {
+                startActivity(intent);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "لا يوجد تطبيق مناسب", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @JavascriptInterface

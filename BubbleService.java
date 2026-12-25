@@ -11,6 +11,10 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.view.*;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.content.SharedPreferences;
+import java.io.InputStream;
+import java.util.Scanner;
 import android.widget.Toast;
 import java.util.Locale;
 import java.util.Random;
@@ -34,6 +38,24 @@ public class BubbleService extends Service {
         if (live != null) live.show();
     }
 
+    static void refresh() {
+        if (live != null) live.applyLook();
+    }
+
+    private String look = "";
+
+    private void applyLook() {
+        SharedPreferences s = getSharedPreferences("look", MODE_PRIVATE);
+        look = s.getString("classes", "");
+        float dp = getResources().getDisplayMetrics().density;
+        width = (int) (s.getInt("size", 100) * dp);
+        height = width * 132 / 116;
+        p.width = width;
+        p.height = height;
+        if (robot.isAttachedToWindow()) windows.updateViewLayout(robot, p);
+        act("");
+    }
+
     static void speak(String text) {
         if (live == null || !live.ready) return;
         live.voice.speak(text.substring(0, Math.min(text.length(), 3900)), TextToSpeech.QUEUE_FLUSH, null, "answer");
@@ -44,7 +66,7 @@ public class BubbleService extends Service {
     }
 
     private void act(String name) {
-        robot.evaluateJavascript("document.documentElement.setAttribute('class','" + name + "')", null);
+        robot.evaluateJavascript("document.documentElement.setAttribute('class','" + look + " " + name + "')", null);
     }
 
     private void talking(boolean value) {
@@ -60,7 +82,7 @@ public class BubbleService extends Service {
     private final Runnable play = new Runnable() {
         @Override
         public void run() {
-            if (!speaking && !hidden && getSystemService(PowerManager.class).isInteractive()) {
+            if (!speaking && !hidden && getSharedPreferences("look", MODE_PRIVATE).getBoolean("move", true) && getSystemService(PowerManager.class).isInteractive()) {
                 String[] actions = {"walk", "walk", "dance", "jump", "wave", ""};
                 String next = actions[random.nextInt(actions.length)];
                 stopMove();
@@ -106,22 +128,29 @@ public class BubbleService extends Service {
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1, n);
 
-        float dp = getResources().getDisplayMetrics().density;
-        width = (int) (80 * dp);
-        height = (int) (96 * dp);
         windows = getSystemService(WindowManager.class);
-        p = new WindowManager.LayoutParams(width, height, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        p = new WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.LEFT;
-        p.y = height * 3;
+        p.y = 400;
 
         robot = new WebView(this);
         robot.setBackgroundColor(Color.TRANSPARENT);
         robot.getSettings().setJavaScriptEnabled(true);
-        robot.getSettings().setLoadWithOverviewMode(true);
-        robot.getSettings().setUseWideViewPort(true);
         robot.setContentDescription("فتح المساعد");
-        robot.loadUrl("file:///android_asset/icon.svg");
+        robot.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String url) { act(""); }
+        });
+        // الرسم داخل صفحة بمقاس النافذة حتى يظهر كاملاً
+        try (InputStream in = getAssets().open("icon.svg")) {
+            String svg = new Scanner(in, "UTF-8").useDelimiter("\\A").next();
+            robot.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><style>body{margin:0}"
+                    + "body>svg{display:block;width:100vw;height:100vh}</style>" + svg, "text/html", "UTF-8", null);
+        } catch (java.io.IOException e) {
+            stopSelf();
+        }
+        applyLook();
         GestureDetector gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             private int x, y;
             @Override

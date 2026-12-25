@@ -9,6 +9,10 @@
 <link rel="icon" href="icon.svg">
 <style>
 :root{color-scheme:light dark;--bg:#f2f6f8;--card:#fff;--ink:#12222c;--soft:#5d7380;--line:#d5e1e7;--brand:#0b7a75;--on:#fff}
+select{font:inherit;color:inherit;background:var(--card);border-radius:12px;padding:8px}
+section>*{flex-shrink:0}#chat>#log{flex-shrink:1}
+:root[data-theme=light]{color-scheme:light;--bg:#f2f6f8;--card:#fff;--ink:#12222c;--soft:#5d7380;--line:#d5e1e7;--brand:#0b7a75;--on:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d171e;--card:#17252e;--ink:#e8f0f4;--soft:#8fa6b3;--line:#263a46;--brand:#2bb3a8;--on:#06201e}
 @media(prefers-color-scheme:dark){:root{--bg:#0d171e;--card:#17252e;--ink:#e8f0f4;--soft:#8fa6b3;--line:#263a46;--brand:#2bb3a8;--on:#06201e}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
@@ -58,6 +62,19 @@ section{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;overflow
     <div class="row"><input id="key" type="password" autocomplete="off"><button class="go" id="savekey">حفظ</button></div>
     <label>أضف ملف معرفة (txt أو md أو json) <input type="file" id="kfile" accept=".txt,.md,.json" multiple></label>
     <button id="wipe">حذف البيانات المحفوظة</button>
+    <b>شكل الروبوت (يظهر عند الخروج من التطبيق)</b>
+    <label>اللون <select id="color"><option value="">أخضر</option><option value="blue">أزرق</option><option value="purple">بنفسجي</option><option value="red">أحمر</option><option value="black">أسود</option></select></label>
+    <label>الرأس <select id="shape"><option value="">ناعم</option><option value="square">مربع</option><option value="circle">دائري</option></select></label>
+    <label>الملابس <select id="outfit"><option value="">بدون</option><option value="cap">قبعة</option><option value="crown">تاج</option><option value="suit">بدلة رسمية</option><option value="scarf">وشاح</option></select></label>
+    <label>الحجم <input id="size" type="range" min="60" max="180" value="100"></label>
+    <label><input id="move" type="checkbox" checked> الحركة التلقائية</label>
+    <label>المظهر <select id="theme"><option value="">حسب الهاتف</option><option value="light">نهاري</option><option value="dark">ليلي</option></select></label>
+    <b>موعد جديد</b>
+    <input id="etitle" placeholder="عنوان الموعد"><input id="etime" type="datetime-local"><button id="eadd">إضافة إلى التقويم</button>
+    <b>الخصوصية والبيانات</b>
+    <small>بياناتك محفوظة في هاتفك. عند الاتصال يُرسل سؤالك وآخر المحادثة إلى OpenRouter.</small>
+    <button id="backup">تنزيل نسخة احتياطية</button>
+    <label>استرجاع نسخة <input id="restore" type="file" accept=".json"></label>
     <div id="status" class="m" hidden></div>
   </section>
 </div>
@@ -95,7 +112,8 @@ async function ask() {
   if (!q || $('send').disabled) return;
   $('q').value = '';
   say(q, true);
-  if (window.Android && q.length < 60 && /بطاري|الشحن|battery/i.test(q)) return answer(q, Android.battery());
+  const done = command(q);
+  if (done) return answer(q, done);
   const found = search(q), key = load('key', '');
   const offline = () => say(found[0] && found[0].score >= 0.5 ? 'من بيانات الجهاز:\n' + found[0].a : 'لا أملك إجابة محفوظة لهذا السؤال. اتصل بالإنترنت ثم أعد السؤال.');
   if (!navigator.onLine) return offline();
@@ -147,6 +165,59 @@ function remember(q, a) {
   store('history', history);
 }
 function answer(q, a) { say(a); remember(q, a); }
+// أوامر تعمل دون إنترنت
+function command(q) {
+  const t = q.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  if (window.Android && q.length < 60 && /بطاري|الشحن/.test(q)) return Android.battery();
+  if (/^(كم الساعة|الوقت|التاريخ|ما تاريخ اليوم)[؟?]?$/.test(t)) return new Date().toLocaleString('ar', { dateStyle: 'full', timeStyle: 'short' });
+  const al = t.match(/^(?:منبه|نبهني|أيقظني)\D*(\d{1,2})(?::(\d\d))?\s*(مساء|صباح)?/);
+  if (al && window.Android) {
+    let h = +al[1];
+    if (al[3] === 'مساء' && h < 12) h += 12;
+    const m = +(al[2] || 0);
+    if (h > 23 || m > 59) return 'الوقت غير صحيح.';
+    Android.alarm(h, m);
+    return `طلبت من تطبيق الساعة ضبط منبه ${h}:${String(m).padStart(2, '0')}`;
+  }
+  const c = t.match(/^(?:احسب )?(\d+(?:\.\d+)?)\s*([-+*\/×÷])\s*(\d+(?:\.\d+)?)\s*=?$/);
+  if (c) {
+    const a = +c[1], b = +c[3], op = c[2];
+    return String(op === '+' ? a + b : op === '-' ? a - b : op === '*' || op === '×' ? a * b : b ? a / b : 'لا يمكن القسمة على صفر');
+  }
+}
+let look = load('look', { color: '', shape: '', outfit: '', size: 100, move: true, theme: '' });
+function applyLook() {
+  for (const k in look) if ($(k)) $(k)[k === 'move' ? 'checked' : 'value'] = look[k];
+  document.documentElement.dataset.theme = look.theme;
+  if (window.Android) Android.setLook([look.color, look.shape, look.outfit].join(' '), +look.size, look.move);
+}
+['color', 'shape', 'outfit', 'size', 'move', 'theme'].forEach(k => $(k).onchange = () => {
+  look[k] = k === 'move' ? $(k).checked : $(k).value;
+  store('look', look);
+  applyLook();
+});
+applyLook();
+$('eadd').onclick = () => {
+  const title = $('etitle').value.trim(), time = new Date($('etime').value).getTime();
+  if (!title || !time || !window.Android) return note('اكتب العنوان والوقت (داخل تطبيق الهاتف).');
+  Android.event(title, String(time));
+};
+$('backup').onclick = () => {
+  const data = JSON.stringify({ mine, saved, history, look });
+  if (window.Android) return Android.save('backup.json', data);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data]));
+  a.download = 'backup.json';
+  a.click();
+};
+$('restore').onchange = async () => {
+  try {
+    const d = JSON.parse(await $('restore').files[0].text());
+    if (!['mine', 'saved', 'history'].every(k => Array.isArray(d[k]))) throw 0;
+    ['mine', 'saved', 'history', 'look'].forEach(k => store(k, d[k]));
+    location.reload();
+  } catch { note('ملف النسخة غير صالح.'); }
+};
 function setQuestion(t) { $('q').value = t; $('q').focus(); }
 const tip = t => { $('net').textContent = t; setTimeout(status, 1500); };
 const status = () => $('net').textContent = navigator.onLine ? 'متصل' : 'دون إنترنت';
