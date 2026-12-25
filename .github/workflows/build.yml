@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: build-apk
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -14,6 +15,25 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+      - name: مفتاح التوقيع الثابت
+        env:
+          SIGN_PASS: ${{ secrets.SIGN_PASS }}
+        run: |
+          test -n "$SIGN_PASS"
+          enc=.github/signing.enc
+          opts="-aes-256-cbc -pbkdf2 -iter 600000 -pass env:SIGN_PASS"
+          if [ -f $enc ]; then
+            openssl enc -d $opts -in $enc -out "$HOME/sign.jks"
+          else
+            keytool -genkeypair -keystore "$HOME/sign.jks" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Robot"
+            openssl enc $opts -in "$HOME/sign.jks" -out $enc
+            git config user.name github-actions
+            git config user.email github-actions@users.noreply.github.com
+            git add $enc
+            git commit -m "add signing key"
+            git push
+          fi
       - run: |
           M=app/src/main
           mkdir -p $M/java/com/robot/app $M/res/drawable $M/assets
@@ -21,6 +41,7 @@ jobs:
           cp AndroidManifest.xml $M/
           cp robot.xml $M/res/drawable/
           cp app.gradle app/build.gradle
+          echo "android { signingConfigs { debug { storeFile file(System.getenv('HOME') + '/sign.jks'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } } }" >> app/build.gradle
           cp index.html sw.js manifest.json knowledge.json icon.svg $M/assets/
           gradle assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk robot.apk
