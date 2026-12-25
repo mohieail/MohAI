@@ -1,0 +1,29 @@
+name: build-apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: |
+          M=app/src/main
+          mkdir -p $M/java/com/robot/app $M/res/drawable $M/assets
+          cp MainActivity.java BubbleService.java $M/java/com/robot/app/
+          cp AndroidManifest.xml $M/
+          cp robot.xml $M/res/drawable/
+          cp app.gradle app/build.gradle
+          cp index.html sw.js manifest.json knowledge.json icon.svg $M/assets/
+          gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk robot.apk
+      - run: gh release create "v$GITHUB_RUN_NUMBER" robot.apk --title "v$GITHUB_RUN_NUMBER" --notes "APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
