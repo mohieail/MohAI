@@ -73,8 +73,9 @@ public class MainActivity extends Activity {
             }
             @Override
             public void onPageFinished(WebView v, String url) {
-                v.evaluateJavascript("document.getElementById('panel').hidden=false;"
-                        + "document.getElementById('save').onclick=()=>Android.save(fileName,cleaned);", null);
+                // اترك الصفحة الرئيسية ظاهرة عند فتح التطبيق؛ يفتح المستخدم لوحة المساعد
+                // بنفسه عند الضغط على الروبوت العائم أو زر بدء المحادثة.
+                v.evaluateJavascript("document.getElementById('save').onclick=()=>Android.save(fileName,cleaned);", null);
                 showTab(getIntent().getStringExtra("tab"));
             }
         });
