@@ -1,62 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 116 132" xmlns:c2pa="http://c2pa.org/manifest">
-<style>
-g,ellipse,path{transform-box:view-box}
-.blue{--c:#2563eb}.purple{--c:#7c3aed}.red{--c:#c0392b}.black{--c:#222}
-.a{fill:var(--c,#0b7a75)}.b{fill:var(--body,#f4f8fa);stroke:#9db4c0}.w{fill:var(--wear,#c0392b)}.s{fill:var(--shoe,#0b7a75)}.y{fill:#ffc857}
-.o,.wear{display:none}
-.dog .dog-p,.bear .bear-p,.desk .desk-p,.boots .boots-p,.skates .skates-p,.cap #cap,.crown #crown,.suit #suit,.scarf #scarf,.glasses #glasses{display:inline}
-.dog .ear,.bear .ear,.desk #legL,.desk #legR{display:none}
-.square #head{rx:8px}.circle #head{rx:34px;ry:27px}
-#all{transform-origin:50px 112px;animation:breathe 3s ease-in-out infinite}
-#eyes ellipse{transform-origin:50px 40px;animation:blink 4s infinite}
-#armL{transform-origin:29px 74px}#armR{transform-origin:71px 74px}#mouth{transform-origin:50px 52px}
-.walk #legL{animation:step .5s infinite alternate}.walk #legR{animation:step .5s .5s infinite alternate}
-.dance #all{animation:dance 1s infinite}.dance #armL,.dance #armR,.wave #armR{animation:wave .5s infinite alternate}
-.jump #all{animation:squash .9s}
-.hang #armL{transform:rotate(150deg)}.hang #armR{transform:rotate(-150deg)}.hang #all{animation:dance 2.4s infinite}
-.wink #eyes ellipse:nth-of-type(2){animation:none;transform:scaleY(.12)}
-.smile #mouth,.wink #mouth{transform:scale(1.5,2.2)}
-.laugh #mouth{transform:scale(1.4,3.5)}.laugh #all{animation:breathe .25s infinite}
-.talk #mouth{animation:talk .22s infinite alternate}
-.laugh #brows,.wave #brows,.dance #brows{transform:translateY(-2px)}
-.astro .astro-p,.hoodie .hoodie-p,.heart .heart-p,.rover .rover-p,.float .float-p{display:inline}
-.rover #legL,.rover #legR,.float #legL,.float #legR,.astro .ear,.hoodie .ear,.heart .ear{display:none}
-.astro #visor{fill:#5c430f}.astro #eyes,.astro #mouth{fill:#ffd54a}
-.still *{animation:none!important}
-@keyframes breathe{50%{transform:translateY(-2px)}}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-@keyframes step{to{transform:translateY(-6px)}}
-@keyframes dance{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
-@keyframes wave{to{transform:rotate(-120deg)}}
-@keyframes squash{15%{transform:scale(1.12,.85)}50%{transform:scale(.92,1.1)}85%{transform:scale(1.15,.82)}}
-@keyframes talk{from{transform:scaleY(.4)}to{transform:scaleY(2)}}
-</style>
-<g id="all">
-<g class="o astro-p rover-p float-p" fill="#27457a" stroke="#9db4c0"><path d="M-6 58h22v18H-6zM84 58h22v18H84z"/></g>
-<path class="o dog-p" d="M68 90q22 0 18-20" fill="none" stroke="#41606e" stroke-width="6" stroke-linecap="round"/>
-<g id="legL"><path d="M41 94v13" stroke="#41606e" stroke-width="7"/><rect class="o boots-p s" x="33" y="97" width="14" height="14" rx="3"/><ellipse class="s" cx="38" cy="111" rx="11" ry="7"/><g class="o skates-p"><circle cx="32" cy="119" r="4"/><circle cx="44" cy="119" r="4"/></g></g>
-<g id="legR"><path d="M59 94v13" stroke="#41606e" stroke-width="7"/><rect class="o boots-p s" x="53" y="97" width="14" height="14" rx="3"/><ellipse class="s" cx="62" cy="111" rx="11" ry="7"/><g class="o skates-p"><circle cx="56" cy="119" r="4"/><circle cx="68" cy="119" r="4"/></g></g>
-<ellipse class="o desk-p a" cx="50" cy="108" rx="32" ry="9"/>
-<g id="armL"><path d="M30 74q-13 5-14 18" fill="none" stroke="#41606e" stroke-width="6" stroke-linecap="round"/><circle class="y" cx="16" cy="93" r="6"/><path d="M11 96v7M16 98v8M21 96v7" stroke="#ffc857" stroke-width="3.5" stroke-linecap="round"/></g>
-<g id="armR"><path d="M70 74q13 5 14 18" fill="none" stroke="#41606e" stroke-width="6" stroke-linecap="round"/><circle class="y" cx="84" cy="93" r="6"/><path d="M79 96v7M84 98v8M89 96v7" stroke="#ffc857" stroke-width="3.5" stroke-linecap="round"/></g>
-<rect class="b" x="29" y="66" width="42" height="32" rx="15"/><circle class="a" cx="50" cy="82" r="8"/><path class="y" d="M52 76l-6 7h4l-2 6 6-8h-4z"/>
-<g class="ear"><circle class="y" cx="15" cy="42" r="8"/><circle class="y" cx="85" cy="42" r="8"/><path d="M50 18V9" stroke="#41606e" stroke-width="3"/><path class="y" d="M50 1l2.5 5 5.5.8-4 4 1 5.5-5-2.7-5 2.7 1-5.5-4-4 5.5-.8z"/></g>
-<g class="o bear-p"><circle class="a" cx="24" cy="20" r="13"/><circle class="a" cx="76" cy="20" r="13"/></g>
-<ellipse class="o hoodie-p" cx="50" cy="40" rx="43" ry="35" fill="#f28c28"/><rect id="head" class="b" x="16" y="17" width="68" height="50" rx="24"/>
-<g class="o dog-p a"><ellipse cx="14" cy="42" rx="10" ry="22"/><ellipse cx="86" cy="42" rx="10" ry="22"/></g>
-<rect id="visor" x="24" y="25" width="52" height="34" rx="16" fill="#102531"/>
-<g id="eyes" fill="#4ff0e0"><ellipse cx="38" cy="40" rx="6" ry="8"/><ellipse cx="62" cy="40" rx="6" ry="8"/></g>
-<ellipse class="o dog-p bear-p" cx="50" cy="47" rx="5" ry="3" fill="#fff"/>
-<g fill="none" stroke="#4ff0e0" stroke-width="1.5" stroke-linecap="round"><path id="brows" d="M32 30q6-4 12 0M56 30q6-4 12 0"/></g><g fill="#ff7a9c" opacity=".7"><circle cx="30" cy="51" r="3"/><circle cx="70" cy="51" r="3"/></g><ellipse id="mouth" cx="50" cy="53" rx="7" ry="2" fill="#4ff0e0"/>
-<g class="o astro-p"><circle cx="50" cy="42" r="37" fill="none" stroke="#f4f8fa" stroke-width="5"/><path d="M83 20V6" stroke="#9db4c0" stroke-width="2"/><circle cx="83" cy="5" r="3" fill="#e04b3a"/><circle cx="39" cy="80" r="3" fill="#e04b3a"/><circle cx="61" cy="80" r="3" fill="#2563eb"/></g>
-<g class="o hoodie-p"><path d="M34 78h32v20q-16 10-32 0z" fill="#3f6ea5"/><path d="M34 68l6 14M66 68l-6 14" stroke="#3f6ea5" stroke-width="5"/></g>
-<g class="o heart-p" fill="#e8434f"><path d="M50 103C20 84 32 66 50 78C68 66 80 84 50 103z"/><path d="M18 30V8M82 30V8" stroke="#9db4c0" stroke-width="2"/><circle cx="18" cy="7" r="5"/><circle cx="82" cy="7" r="5"/></g>
-<g class="o rover-p" fill="#2b3a42" stroke="#9db4c0" stroke-width="2"><rect x="22" y="94" width="56" height="12" rx="4"/><circle cx="24" cy="112" r="9"/><circle cx="50" cy="112" r="9"/><circle cx="76" cy="112" r="9"/></g>
-<g class="o float-p" fill="#4ff0e0"><ellipse cx="50" cy="100" rx="20" ry="8" fill="#f4f8fa"/><path d="M40 108l4 14 4-14zM52 108l4 14 4-14z" opacity=".7"/></g>
-<g class="wear" id="glasses" fill="none" stroke="#ffc857" stroke-width="2"><circle cx="38" cy="40" r="10"/><circle cx="62" cy="40" r="10"/><path d="M48 40h4"/></g>
-<g class="wear w" id="cap"><path d="M24 24Q50-2 76 24z"/><path d="M62 22h30v5H66z"/></g>
-<path class="wear y" id="crown" d="M30 20V2l10 9 10-13 10 13 10-9v18z"/>
-<g class="wear" id="suit"><path class="w" d="M31 71l19 7 19-7v20q-19 14-38 0z"/><path d="M42 74l8 4 8-4-8 16z" fill="#fff"/></g>
-<g class="wear w" id="scarf"><path d="M29 66q21 10 42 0v8q-21 11-42 0z"/><path d="M60 72l8 22-9 2-5-22z"/></g>
-</g>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkYzQ3MzJhYS02MGEwLTQwODMtOGY3Ni0zMWVkN2RiYzM5YTQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHeqUTGsAKyrC558Ok6hzS8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4MGIxNGRhNy00NTQ0LTQ0OTUtOGFhMC1lMGJjNWZhNjVmNWVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo6wibaS2hH6n2NkDGJQ4sNwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggc2jYMQwl0kdiOEeUmQmcfQWXabIpjB3FWjB8EFZyhVikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBAPn8Asoeu7vHGp60z7O+EAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDdltAH2baRGOt2rnHGbNoV4nsNJPwit1MrWtM6BP3VwZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRpPZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmRjNDczMmFhLTYwYTAtNDA4My04Zjc2LTMxZWQ3ZGJjMzlhNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmUzMjc1NWU2LTZlNDctNGI5Ni05NjRmLTIxY2EyYjNiOWNhYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBzaNgxDCXSR2I4R5SZCZx9BZdpsimMHcVaMHwQVnKFWKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggPaVgNT5WUQPrMMpeufBw6J8i2+YPvhAOGQJLJgvu1eSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggLSgqpn9Z9x0fhDI54Y1XPQzVa6wSHG+buSHz67yKeGR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIO4rKp27DI8ZZdFJzDXjmnNiZWDgP4juGfIhfE2sGpsQjry88KlPNn30cb8ApsaC6v5PIjY5YvGXRTNoLJG8oI=</c2pa:manifest></metadata></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MohAI robot">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153e50"/><stop offset="1" stop-color="#071521"/></linearGradient>
+  <linearGradient id="shell" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#e8fbff"/><stop offset=".55" stop-color="#9ac9d5"/><stop offset="1" stop-color="#477c91"/></linearGradient>
+  <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173947"/><stop offset="1" stop-color="#071b28"/></linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#71fff0"/><stop offset="1" stop-color="#12b9b2"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+ <circle cx="256" cy="245" r="190" fill="#20d6c2" opacity=".07"/>
+ <path d="M256 48v45" stroke="#8cefe7" stroke-width="12" stroke-linecap="round"/>
+ <circle cx="256" cy="43" r="19" fill="#ff647e" stroke="#ffd5dc" stroke-width="6"/>
+ <path d="M115 190Q115 128 177 128h158q62 0 62 62v129q0 66-66 66H181q-66 0-66-66z" fill="url(#shell)" stroke="#d8fbff" stroke-width="8"/>
+ <rect x="139" y="153" width="234" height="194" rx="58" fill="url(#face)" stroke="#69b6c3" stroke-width="5"/>
+ <path d="M181 220q22-24 48 0" fill="none" stroke="url(#teal)" stroke-width="17" stroke-linecap="round" filter="url(#glow)"/>
+ <path d="M283 220q22-24 48 0" fill="none" stroke="url(#teal)" stroke-width="17" stroke-linecap="round" filter="url(#glow)"/>
+ <path d="M211 283q45 38 90 0" fill="none" stroke="#64e9df" stroke-width="11" stroke-linecap="round"/>
+ <circle cx="170" cy="277" r="10" fill="#ff6b91"/><circle cx="342" cy="277" r="10" fill="#ff6b91"/>
+ <path d="M170 384l-22 38m194-38 22 38" stroke="#72e8dc" stroke-width="17" stroke-linecap="round"/>
+ <path d="M193 389q-20 26-2 46h54q16-18 0-46m74 0q20 26 2 46h-54q-16-18 0-46" fill="#138b87" stroke="#7af3e5" stroke-width="6"/>
+ <path d="M126 250h-23v52m283-52h23v52" fill="none" stroke="#8fece5" stroke-width="12" stroke-linecap="round"/>
+ <path d="M256 350l-35 28 35 30 35-30z" fill="#ff667d" stroke="#ffd4da" stroke-width="5"/>
+ <text x="256" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="5" fill="#a8fff5">MOHAI</text>
+</svg>
