@@ -1,24 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MohAI robot">
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MohAI 3D Robot">
  <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153e50"/><stop offset="1" stop-color="#071521"/></linearGradient>
-  <linearGradient id="shell" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#e8fbff"/><stop offset=".55" stop-color="#9ac9d5"/><stop offset="1" stop-color="#477c91"/></linearGradient>
-  <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173947"/><stop offset="1" stop-color="#071b28"/></linearGradient>
-  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#71fff0"/><stop offset="1" stop-color="#12b9b2"/></linearGradient>
-  <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+   <stop stop-color="#16475a"/>
+   <stop offset="1" stop-color="#061521"/>
+  </linearGradient>
+  <radialGradient id="aura">
+   <stop stop-color="#28ead7" stop-opacity=".3"/>
+   <stop offset="1" stop-color="#28ead7" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="shell" x1="0" y1="0" x2=".9" y2="1">
+   <stop stop-color="#ffffff"/>
+   <stop offset=".28" stop-color="#e7faff"/>
+   <stop offset=".62" stop-color="#a8d4df"/>
+   <stop offset="1" stop-color="#527f94"/>
+  </linearGradient>
+  <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+   <stop stop-color="#6c9eae"/>
+   <stop offset=".5" stop-color="#d9f7ff"/>
+   <stop offset="1" stop-color="#648b9d"/>
+  </linearGradient>
+  <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#234b5b"/>
+   <stop offset=".4" stop-color="#102d3c"/>
+   <stop offset="1" stop-color="#061622"/>
+  </linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+   <stop stop-color="#c2fff9"/>
+   <stop offset=".35" stop-color="#5cfff0"/>
+   <stop offset="1" stop-color="#00aaa9"/>
+  </linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#efffff"/>
+   <stop offset=".45" stop-color="#8bd6dc"/>
+   <stop offset="1" stop-color="#167c87"/>
+  </linearGradient>
+  <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+   <feGaussianBlur stdDeviation="12"/>
+  </filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+   <feGaussianBlur stdDeviation="7" result="blur"/>
+   <feMerge>
+    <feMergeNode in="blur"/>
+    <feMergeNode in="SourceGraphic"/>
+   </feMerge>
+  </filter>
+  <filter id="soft">
+   <feGaussianBlur stdDeviation="3"/>
+  </filter>
  </defs>
+
  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
- <circle cx="256" cy="245" r="190" fill="#20d6c2" opacity=".07"/>
- <path d="M256 48v45" stroke="#8cefe7" stroke-width="12" stroke-linecap="round"/>
- <circle cx="256" cy="43" r="19" fill="#ff647e" stroke="#ffd5dc" stroke-width="6"/>
- <path d="M115 190Q115 128 177 128h158q62 0 62 62v129q0 66-66 66H181q-66 0-66-66z" fill="url(#shell)" stroke="#d8fbff" stroke-width="8"/>
- <rect x="139" y="153" width="234" height="194" rx="58" fill="url(#face)" stroke="#69b6c3" stroke-width="5"/>
- <path d="M181 220q22-24 48 0" fill="none" stroke="url(#teal)" stroke-width="17" stroke-linecap="round" filter="url(#glow)"/>
- <path d="M283 220q22-24 48 0" fill="none" stroke="url(#teal)" stroke-width="17" stroke-linecap="round" filter="url(#glow)"/>
- <path d="M211 283q45 38 90 0" fill="none" stroke="#64e9df" stroke-width="11" stroke-linecap="round"/>
- <circle cx="170" cy="277" r="10" fill="#ff6b91"/><circle cx="342" cy="277" r="10" fill="#ff6b91"/>
- <path d="M170 384l-22 38m194-38 22 38" stroke="#72e8dc" stroke-width="17" stroke-linecap="round"/>
- <path d="M193 389q-20 26-2 46h54q16-18 0-46m74 0q20 26 2 46h-54q-16-18 0-46" fill="#138b87" stroke="#7af3e5" stroke-width="6"/>
- <path d="M126 250h-23v52m283-52h23v52" fill="none" stroke="#8fece5" stroke-width="12" stroke-linecap="round"/>
- <path d="M256 350l-35 28 35 30 35-30z" fill="#ff667d" stroke="#ffd4da" stroke-width="5"/>
- <text x="256" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="5" fill="#a8fff5">MOHAI</text>
+ <circle cx="256" cy="244" r="205" fill="url(#aura)"/>
+ <ellipse cx="256" cy="427" rx="130" ry="25" fill="#00e8d4" opacity=".16" filter="url(#shadow)"/>
+
+ <!-- Antenna -->
+ <path d="M256 103V69" stroke="#8bdce0" stroke-width="17" stroke-linecap="round"/>
+ <path d="M256 103V69" stroke="#f2ffff" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="256" cy="53" r="23" fill="#0b626c"/>
+ <circle cx="256" cy="49" r="17" fill="url(#teal)" stroke="#d5fffb" stroke-width="4"/>
+ <circle cx="250" cy="43" r="5" fill="#fff" opacity=".9"/>
+
+ <!-- Ear modules -->
+ <rect x="91" y="213" width="54" height="105" rx="23" fill="url(#metal)" stroke="#d7ffff" stroke-width="5"/>
+ <rect x="367" y="213" width="54" height="105" rx="23" fill="url(#metal)" stroke="#d7ffff" stroke-width="5"/>
+ <rect x="105" y="234" width="27" height="60" rx="13" fill="#123d4b"/>
+ <rect x="380" y="234" width="27" height="60" rx="13" fill="#123d4b"/>
+ <path d="M113 246v34M399 246v34" stroke="#58fff0" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+
+ <!-- Main head shadow -->
+ <rect x="112" y="113" width="288" height="302" rx="91" fill="#000" opacity=".35" filter="url(#shadow)"/>
+
+ <!-- Main shell -->
+ <rect x="112" y="108" width="288" height="296" rx="88" fill="url(#shell)" stroke="#e8ffff" stroke-width="7"/>
+ <path d="M143 170Q143 130 185 125H320Q370 125 371 174" fill="none" stroke="#fff" stroke-width="9" opacity=".8" stroke-linecap="round"/>
+ <path d="M133 317Q144 376 201 382H315Q365 380 380 337" fill="none" stroke="#548b9f" stroke-width="8" opacity=".55"/>
+
+ <!-- Face glass -->
+ <rect x="139" y="150" width="234" height="203" rx="65" fill="url(#face)" stroke="#6aaebb" stroke-width="5"/>
+ <path d="M157 180Q169 162 194 162H314" fill="none" stroke="#b9ffff" stroke-width="5" opacity=".24" stroke-linecap="round"/>
+
+ <!-- Eyes -->
+ <ellipse cx="207" cy="236" rx="27" ry="35" fill="#00b9b5" opacity=".23" filter="url(#glow)"/>
+ <ellipse cx="305" cy="236" rx="27" ry="35" fill="#00b9b5" opacity=".23" filter="url(#glow)"/>
+ <path d="M180 237Q207 205 234 237" fill="none" stroke="url(#teal)" stroke-width="15" stroke-linecap="round" filter="url(#glow)"/>
+ <path d="M278 237Q305 205 332 237" fill="none" stroke="url(#teal)" stroke-width="15" stroke-linecap="round" filter="url(#glow)"/>
+ <path d="M191 226q13-12 25-5M289 221q13-12 25-5" fill="none" stroke="#fff" stroke-width="4" opacity=".8" stroke-linecap="round"/>
+
+ <!-- Smile -->
+ <path d="M213 292Q256 329 299 292" fill="none" stroke="#51f5e5" stroke-width="10" stroke-linecap="round" filter="url(#glow)"/>
+ <path d="M226 302Q256 320 286 302" fill="none" stroke="#c7fffb" stroke-width="3" opacity=".8"/>
+
+ <!-- Cheek lights -->
+ <circle cx="166" cy="279" r="8" fill="#ff7798" filter="url(#glow)"/>
+ <circle cx="346" cy="279" r="8" fill="#ff7798" filter="url(#glow)"/>
+
+ <!-- Neck and shoulders -->
+ <path d="M204 385v22M308 385v22" stroke="url(#metal)" stroke-width="19" stroke-linecap="round"/>
+ <path d="M153 400Q256 434 359 400" fill="none" stroke="#65cbd0" stroke-width="15" stroke-linecap="round"/>
+
+ <!-- Chest badge -->
+ <path d="M256 360l-27 22 27 23 27-23z" fill="#0a777d" stroke="#9cfff5" stroke-width="5"/>
+ <path d="M256 368l-12 14 12 12 12-12z" fill="url(#teal)"/>
+
+ <!-- Side details -->
+ <circle cx="129" cy="337" r="6" fill="#56e8df"/>
+ <circle cx="383" cy="337" r="6" fill="#56e8df"/>
+ <path d="M150 355h18M344 355h18" stroke="#fff" stroke-width="5" opacity=".7" stroke-linecap="round"/>
+
+ <text x="256" y="470" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="6" fill="#b7fff7">MOHAI</text>
 </svg>
