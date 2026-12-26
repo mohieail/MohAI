@@ -203,12 +203,17 @@ public class BubbleService extends Service {
                 String[] still = {"wink", "smile", "laugh", "wave", "dance", ""};
                 int pick = random.nextInt(10);
                 if (mode.equals("path") && path.length > 1) {
-                    String[] point = path[step++ % path.length].split(",");
-                    moveTo((int) (Float.parseFloat(point[0]) * maxX), (int) (Float.parseFloat(point[1]) * maxY), false, "");
-                } else if (pick == 0) {
+                    try {
+                        String[] point = path[step++ % path.length].split(",");
+                        if (point.length == 2) moveTo((int) (Float.parseFloat(point[0]) * maxX),
+                                (int) (Float.parseFloat(point[1]) * maxY), false, "");
+                    } catch (RuntimeException ignored) { act("smile"); }
+                } else if (pick < (active ? 7 : 4)) {
+                    int targetX = random.nextInt(maxX + 1);
+                    int targetY = active ? random.nextInt(maxY + 1) : Math.max(0, Math.min(maxY, p.y + random.nextInt(181) - 90));
+                    moveTo(targetX, targetY, active && pick == 1, "");
+                } else if (pick == 9) {
                     moveTo(p.x < maxX / 2 ? 0 : maxX, p.y, false, "hang");
-                } else if (active && pick < 4) {
-                    moveTo(random.nextInt(maxX), p.y, pick == 1, "");
                 } else {
                     act(still[random.nextInt(still.length)]);
                 }
@@ -274,12 +279,15 @@ public class BubbleService extends Service {
         applyLook();
         GestureDetector gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             private int x, y;
+            private float downX, downY;
             @Override
-            public boolean onDown(MotionEvent e) { stopMove(); x = p.x; y = p.y; return true; }
+            public boolean onDown(MotionEvent e) { stopMove(); x = p.x; y = p.y; downX = e.getRawX(); downY = e.getRawY(); return true; }
             @Override
             public boolean onScroll(MotionEvent a, MotionEvent b, float dx, float dy) {
-                p.x = x + (int) (b.getRawX() - a.getRawX());
-                p.y = y + (int) (b.getRawY() - a.getRawY());
+                int maxX = Math.max(0, getResources().getDisplayMetrics().widthPixels - width);
+                int maxY = Math.max(0, getResources().getDisplayMetrics().heightPixels - height);
+                p.x = Math.max(0, Math.min(maxX, x + (int) (b.getRawX() - downX)));
+                p.y = Math.max(0, Math.min(maxY, y + (int) (b.getRawY() - downY)));
                 windows.updateViewLayout(robot, p);
                 return true;
             }

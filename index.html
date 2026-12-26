@@ -140,6 +140,9 @@ body{background:radial-gradient(ellipse at 82% 4%,rgba(19,130,151,.18),transpare
 @media(max-width:420px){#panel section#set{padding-inline:12px}#panel section#set label{line-height:1.9}.module-grid{gap:8px}.module-card{padding:11px;min-height:112px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+.timeline{display:grid;gap:9px;margin:14px 0}.track{padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.track>b{display:block;font-size:12px;margin-bottom:7px}.track-items{display:flex;gap:7px;overflow-x:auto;min-height:44px;align-items:stretch}.clip{min-width:100px;max-width:180px;padding:8px;border:1px solid var(--line);border-radius:9px;background:#17333b;color:#eafafa;font-size:11px;text-align:right;cursor:pointer}.clip.active{outline:2px solid #36d7c3}.clip small{display:block;opacity:.75;margin-top:4px}.clip-inspector{padding:12px;border:1px solid var(--line);border-radius:12px}.clip-inspector label{display:block;margin:8px 0}.clip-inspector input{width:100%}#studio .timeline{direction:rtl}
+
 </style>
 </head>
 <body>
@@ -195,6 +198,15 @@ body{background:radial-gradient(ellipse at 82% 4%,rgba(19,130,151,.18),transpare
       <label>وصف الفكرة<textarea id="projectBrief" placeholder="اكتب فكرتك، الشخصيات، الأسلوب، المدة، والمشهد المطلوب..."></textarea></label>
       <div class="action-row"><button class="go" id="saveProject">حفظ المشروع</button><button id="planProject">إنشاء خطة مع المساعد</button></div>
     </div>
+    <div class="panel-card"><h3>استوديو المونتاج — نسخة التحرير الأولية</h3>
+      <p>أضف ملفاتك ورتّبها على مسارات منفصلة، وحدد نقاط البداية والنهاية لكل مقطع، ثم راجعها في المعاينة. المشروع يحفظ ترتيب المقاطع محلياً. التصدير النهائي يحتاج محرك ترميز فيديو مدمجاً؛ لن يظهر زر تصدير مضلل قبل ربطه.</p>
+      <label>إضافة فيديو أو صور أو صوت <input id="mediaFiles" type="file" accept="video/*,image/*,audio/*" multiple></label>
+      <div class="action-row"><button id="saveTimeline" class="go">حفظ خط الزمن</button><button id="clearTimeline">مسح خط الزمن</button><button id="exportEdit">تصدير بيانات المشروع</button></div>
+      <div id="editorPreview"><video id="previewVideo" controls playsinline style="width:100%;max-height:230px;background:#080d12;border-radius:12px" hidden></video><img id="previewImage" style="width:100%;max-height:230px;object-fit:contain;background:#080d12;border-radius:12px" hidden><audio id="previewAudio" controls style="width:100%" hidden></audio><p id="previewHint">اختر مقطعاً من خط الزمن لمعاينته.</p></div>
+      <div id="timeline" class="timeline"><div class="track"><b>🎬 فيديو</b><div id="trackVideo" class="track-items"></div></div><div class="track"><b>🖼 صور</b><div id="trackImage" class="track-items"></div></div><div class="track"><b>♫ صوت</b><div id="trackAudio" class="track-items"></div></div></div>
+      <div id="clipInspector" class="clip-inspector" hidden><b id="clipTitle">المقطع</b><label>بداية المقطع (ثانية)<input id="clipStart" type="number" min="0" step="0.1"></label><label>نهاية المقطع (ثانية)<input id="clipEnd" type="number" min="0" step="0.1"></label><div class="action-row"><button id="applyTrim" class="go">تطبيق القص</button><button id="removeClip">حذف المقطع</button></div></div>
+      <p id="editorStatus" class="free-note">المعاينة والقص المنطقي وترتيب المقاطع يعمل محلياً. لا يتم رفع ملفاتك إلى أي خدمة.</p>
+    </div>
     <div class="panel-card"><h3>حالة التوليد</h3><p>إنشاء السيناريوهات وخطط المشاهد وصياغة أوصاف الصور متاح عبر نموذج المحادثة. توليد ملفات صور أو فيديو فعلية يحتاج ربط محرك توليد متخصص؛ لم نضع زر توليد وهمياً أو خدمة مدفوعة تعمل دون إذنك.</p></div>
     <h3>مشاريعي المحفوظة</h3><div id="projects"></div>
   </section>
@@ -208,6 +220,7 @@ body{background:radial-gradient(ellipse at 82% 4%,rgba(19,130,151,.18),transpare
       <button class="module-card" data-prompt="تصرف كوكيل إنتاج إبداعي: حوّل فكرتي إلى معالجة وسيناريو ومشاهد ووصف بصري متسق: "><span class="mi">🎞</span><b>وكيل الإنتاج</b><small>سيناريو ومشاهد واستمرارية بصرية</small></button>
       <button class="module-card" data-prompt="تصرف كمساعد شخصي: رتّب أولوياتي وحوّل ما أكتبه إلى خطة يومية قابلة للتنفيذ: "><span class="mi">🧭</span><b>وكيل المساعد الشخصي</b><small>تنظيم الأولويات والمهام</small></button>
     </div>
+    <div class="panel-card"><h3>فريق إنتاج الفيديو المتكامل</h3><p>ينفّذ النموذج خطة عمل متسلسلة بأدوار واضحة: مشرف الإنتاج، السيناريو، الإخراج، توليد المواد، المونتاج، المراجعة، ثم الاعتماد النهائي. كل مرحلة تسلّم مخرجاتها للمرحلة التالية، وتُسجّل الملاحظات والاختبارات. هذا تنسيق أدوار داخل جلسة النموذج، وليس وكلاء مستقلين يعملون في الخلفية.</p><button class="go" id="runVideoTeam">تشغيل فريق الإنتاج على المشروع الحالي</button></div>
     <div class="panel-card"><p>ملاحظة: هذه حالياً أوضاع عمل موجهة للنموذج وليست وكلاء مستقلين يعملون في الخلفية. يمكن إضافة تنفيذ مستقل وربط أدوات خارجية في مرحلة لاحقة.</p></div>
   </section>
   <section id="models" hidden>
@@ -439,11 +452,12 @@ let group;
   }
   group.append(el);
 });
-if (window.Android) for (const [text, on] of [['إظهار الروبوت العائم', true], ['إخفاء الروبوت العائم', false]]) {
-  const b = document.createElement('button');
-  b.textContent = text;
-  b.onclick = () => Android.robot(on);
-  $('set').prepend(b);
+if (window.Android) {
+  const b = document.createElement('button'); b.className = 'go'; b.id = 'robotVisibility';
+  let visible = load('robotVisible', true);
+  const sync = () => { b.textContent = visible ? 'إخفاء الروبوت العائم' : 'إظهار الروبوت العائم'; };
+  b.onclick = () => { visible = !visible; store('robotVisible', visible); Android.robot(visible); sync(); note(visible ? 'تم إظهار الروبوت.' : 'تم إخفاء الروبوت.'); };
+  sync(); $('set').prepend(b);
 }
 // رسائل صوتية تُحفظ في الهاتف
 const voices = new Promise((ok, fail) => {
@@ -507,7 +521,7 @@ $('eadd').onclick = () => {
   Android.event(title, String(time));
 };
 $('backup').onclick = () => {
-  const data = JSON.stringify({ mine, saved, history, look });
+  const data = JSON.stringify({ version: 2, mine, saved, history, look, studioProjects: getProjects(), timeline: load('editorTimeline', []) });
   if (window.Android) return Android.save('backup.json', data);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data]));
@@ -518,7 +532,7 @@ $('restore').onchange = async () => {
   try {
     const d = JSON.parse(await $('restore').files[0].text());
     if (!['mine', 'saved', 'history'].every(k => Array.isArray(d[k]))) throw 0;
-    ['mine', 'saved', 'history', 'look'].forEach(k => store(k, d[k]));
+    ['mine', 'saved', 'history', 'look', 'studioProjects', 'timeline'].forEach(k => { if (d[k] !== undefined) store(k === 'timeline' ? 'editorTimeline' : k, d[k]); });
     location.reload();
   } catch { note('ملف النسخة غير صالح.'); }
 };
@@ -602,11 +616,29 @@ $('close').onclick = () => window.Android ? Android.close() : $('panel').hidden 
 function openPanelTab(tab) { $('panel').hidden = false; const nav=document.querySelector('nav'); nav.hidden=true; document.querySelectorAll('#panel section').forEach(sec=>sec.hidden=sec.id!==tab); document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab)); if(tab==='lib') library(); if(tab==='models') $('modelId').value=load('modelId','openrouter/free'); if(tab==='studio') renderProjects(); }
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openPanelTab(b.dataset.t));
 document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{openPanelTab('chat');setQuestion(b.dataset.prompt);$('q').focus();});
+$('runVideoTeam').onclick=()=>{const projects=getProjects();const p=projects[0];if(!p){note('احفظ مشروع فيديو أولاً من استوديو الإبداع.');return;}const prompt=`أنت منسق فريق إنتاج فيديو. اعمل بالتتابع وبشكل شفاف على المشروع التالي، ولا تدّع تنفيذ توليد أو مونتاج فعلي إن لم تتوفر أداة لذلك.\nالمشروع وذاكرته:\n${JSON.stringify(p,null,2)}\n\nنفّذ المراحل بهذا الترتيب، واجعل كل وكيل يراجع مخرجات السابق ويكتب ملاحظاته: 1) مشرف الإنتاج: نطاق العمل والمخرجات والجدول. 2) كاتب السيناريو: النص والمشاهد والحوار. 3) المخرج: التكوين البصري وحركة الكاميرا والصوت. 4) مسؤول التوليد: قائمة الأصول المطلوبة وحالة كل أصل (متوفر/يتطلب محركاً). 5) المونتير: ترتيب المقاطع وخطة الخط الزمني والانتقالات. 6) المراجع: فحص الاستمرارية والأخطاء والصوت والمدة والمقاطع الناقصة. 7) الاعتماد النهائي: لا يعتمد العمل إذا بقي اختبار فاشل أو أصل مفقود؛ اعرض قائمة النواقص وخطة الإصلاح. احفظ القرارات الجديدة في سجل ذاكرة المشروع بصيغة منظمة قابلة للإضافة.`;openPanelTab('chat');setQuestion(prompt);};
 $('saveModel').onclick=()=>{const m=$('modelId').value.trim();if(!(m==='openrouter/free'||/:free$/.test(m))){$('modelStatus').textContent='مرفوض: النموذج غير مصنف مجانياً. لم يتم حفظه.';return;}store('modelId',m);$('modelStatus').textContent='تم حفظ النموذج المجاني: '+m;};
 const getProjects=()=>load('studioProjects',[]);
-function renderProjects(){const list=getProjects();$('projects').replaceChildren(...list.map((p,i)=>{const d=document.createElement('div');d.className='project-item';const b=document.createElement('b');b.textContent=p.name+' · '+p.type;const sm=document.createElement('small');sm.textContent=p.brief;const row=document.createElement('div');row.className='action-row';const open=document.createElement('button');open.textContent='متابعة مع المساعد';open.onclick=()=>{openPanelTab('chat');setQuestion('تابع هذا المشروع مع الحفاظ على فكرته وتفاصيله:\n'+p.name+'\n'+p.brief);};const del=document.createElement('button');del.textContent='حذف';del.onclick=()=>{const a=getProjects();a.splice(i,1);store('studioProjects',a);renderProjects();};row.append(open,del);d.append(b,sm,row);return d;}));}
-$('saveProject').onclick=()=>{const name=$('projectName').value.trim(),brief=$('projectBrief').value.trim(),type=$('projectType').value;if(!name||!brief){note('أدخل اسم المشروع ووصف الفكرة أولاً.');return;}const a=getProjects();a.unshift({name,brief,type,created:new Date().toISOString()});store('studioProjects',a.slice(0,50));$('projectName').value='';$('projectBrief').value='';renderProjects();note('تم حفظ المشروع على هذا الجهاز.');};
+function renderProjects(){const list=getProjects();$('projects').replaceChildren(...list.map((p,i)=>{const d=document.createElement('div');d.className='project-item';const b=document.createElement('b');b.textContent=p.name+' · '+p.type;const sm=document.createElement('small');sm.textContent=p.brief;const row=document.createElement('div');row.className='action-row';const open=document.createElement('button');open.textContent='متابعة مع المساعد';open.onclick=()=>{openPanelTab('chat');setQuestion('تابع هذا المشروع باستخدام سجل ذاكرته الدائم، ولا تخترع تفاصيل غير محفوظة. حافظ على الاستمرارية واذكر أي نقص قبل افتراضه:\n'+JSON.stringify(p,null,2));};const del=document.createElement('button');del.textContent='حذف';del.onclick=()=>{const a=getProjects();a.splice(i,1);store('studioProjects',a);renderProjects();};row.append(open,del);d.append(b,sm,row);return d;}));}
+$('saveProject').onclick=()=>{const name=$('projectName').value.trim(),brief=$('projectBrief').value.trim(),type=$('projectType').value;if(!name||!brief){note('أدخل اسم المشروع ووصف الفكرة أولاً.');return;}const a=getProjects();a.unshift({id:'p-'+Date.now(),name,brief,type,created:new Date().toISOString(),updated:new Date().toISOString(),memory:{characters:[],locations:[],wardrobe:[],voices:[],style:'',continuityRules:[],scenes:[],decisions:[],reviewNotes:[],versions:[]},timeline:[]});store('studioProjects',a.slice(0,50));$('projectName').value='';$('projectBrief').value='';renderProjects();note('تم حفظ المشروع على هذا الجهاز.');};
 $('planProject').onclick=()=>{const name=$('projectName').value.trim(),brief=$('projectBrief').value.trim(),type=$('projectType').value;if(!brief){note('اكتب وصف الفكرة أولاً.');return;}openPanelTab('chat');setQuestion('أنت مدير إنتاج محترف. أنشئ خطة تنفيذ تفصيلية لمشروع '+type+' باسم '+(name||'مشروع جديد')+'. حافظ على الفكرة الأصلية، وقسّم العمل إلى مراحل ومخرجات ومشاهد/عناصر واختبارات جودة. الفكرة:\n'+brief);};
+
+// محرر مقاطع محلي: ملفات المستخدم تبقى في الجلسة، والبيانات الوصفية تحفظ في localStorage.
+let editClips = load('editorTimeline', []), selectedClip = null, clipUrls = new Map();
+const persistTimeline = () => store('editorTimeline', editClips.map(({url,...c})=>c));
+function drawTimeline(){
+  for(const k of ['Video','Image','Audio']) $('track'+k).replaceChildren();
+  editClips.forEach((c,i)=>{const el=document.createElement('button');el.className='clip'+(selectedClip===c.id?' active':'');el.textContent=c.name;const sm=document.createElement('small');sm.textContent=`${c.start.toFixed(1)}s → ${c.end.toFixed(1)}s`;el.append(sm);el.draggable=true;el.onclick=()=>inspectClip(c.id);el.ondragstart=e=>e.dataTransfer.setData('text/plain',c.id);el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();const from=editClips.findIndex(x=>x.id===e.dataTransfer.getData('text/plain')),to=editClips.findIndex(x=>x.id===c.id);if(from>=0&&to>=0){const [m]=editClips.splice(from,1);editClips.splice(to,0,m);drawTimeline();persistTimeline();}};$('track'+c.kind).append(el);});
+}
+function inspectClip(id){const c=editClips.find(x=>x.id===id);if(!c)return;selectedClip=id;$('clipInspector').hidden=false;$('clipTitle').textContent=c.name;$('clipStart').value=c.start;$('clipEnd').value=c.end;const v=$('previewVideo'),im=$('previewImage'),a=$('previewAudio');v.hidden=im.hidden=a.hidden=true;$('previewHint').hidden=false;$('previewHint').textContent='معاينة: '+c.name;const url=clipUrls.get(id);if(url){if(c.kind==='Video'){v.src=url;v.currentTime=c.start;v.hidden=false;}else if(c.kind==='Image'){im.src=url;im.hidden=false;}else{a.src=url;a.hidden=false;}}drawTimeline();}
+$('mediaFiles').onchange=async()=>{for(const f of $('mediaFiles').files){const kind=f.type.startsWith('video/')?'Video':f.type.startsWith('image/')?'Image':f.type.startsWith('audio/')?'Audio':null;if(!kind)continue;const url=URL.createObjectURL(f);let duration=kind==='Image'?5:0;if(kind!=='Image')duration=await new Promise(resolve=>{const m=document.createElement(kind==='Video'?'video':'audio');m.preload='metadata';m.onloadedmetadata=()=>resolve(Number.isFinite(m.duration)?m.duration:0);m.onerror=()=>resolve(0);m.src=url;});const c={id:'clip-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:f.name,kind,start:0,end:duration,duration,size:f.size,mime:f.type};editClips.push(c);clipUrls.set(c.id,url);}drawTimeline();$('editorStatus').textContent='تمت إضافة الملفات إلى خط الزمن. احفظ المشروع لحفظ ترتيبها وبيانات القص.';$('mediaFiles').value='';};
+$('applyTrim').onclick=()=>{const c=editClips.find(x=>x.id===selectedClip);if(!c)return;const a=Number($('clipStart').value),b=Number($('clipEnd').value);if(a<0||b<=a||b>c.duration){$('editorStatus').textContent='تحقق من القص: النهاية يجب أن تكون أكبر من البداية وألا تتجاوز مدة الملف.';return;}c.start=a;c.end=b;drawTimeline();persistTimeline();inspectClip(c.id);};
+$('removeClip').onclick=()=>{const i=editClips.findIndex(x=>x.id===selectedClip);if(i<0)return;const [c]=editClips.splice(i,1);if(clipUrls.has(c.id)){URL.revokeObjectURL(clipUrls.get(c.id));clipUrls.delete(c.id);}selectedClip=null;$('clipInspector').hidden=true;drawTimeline();persistTimeline();};
+$('saveTimeline').onclick=()=>{$('editorStatus').textContent=persistTimeline()?'تم حفظ خط الزمن وبيانات المقاطع على هذا الجهاز.':'تعذر الحفظ؛ مساحة تخزين المتصفح قد تكون ممتلئة.';};
+$('clearTimeline').onclick=()=>{if(!confirm('هل تريد مسح خط الزمن الحالي؟'))return;clipUrls.forEach(URL.revokeObjectURL);clipUrls.clear();editClips=[];selectedClip=null;$('clipInspector').hidden=true;drawTimeline();persistTimeline();};
+$('exportEdit').onclick=()=>{const data={format:'MohAI-EditProject',version:1,clips:editClips.map(({url,...c})=>c),note:'هذا ملف بيانات ترتيب وقص فقط، وليس فيديو نهائياً. احتفظ بملفات الوسائط الأصلية.'};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='MohAI-edit-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+drawTimeline();
+
 $('modelId').value=load('modelId','openrouter/free');
 
 

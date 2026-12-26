@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        setIntent(intent);
         showTab(intent.getStringExtra("tab"));
     }
 
@@ -73,9 +74,11 @@ public class MainActivity extends Activity {
             }
             @Override
             public void onPageFinished(WebView v, String url) {
-                // اترك الصفحة الرئيسية ظاهرة عند فتح التطبيق؛ يفتح المستخدم لوحة المساعد
-                // بنفسه عند الضغط على الروبوت العائم أو زر بدء المحادثة.
-                v.evaluateJavascript("document.getElementById('save').onclick=()=>Android.save(fileName,cleaned);", null);
+                // الشاشة الرئيسية تظهر في التطبيق الكامل، بينما نافذة الروبوت تفتح المحادثة مباشرة.
+                String startup = MainActivity.this instanceof Quick
+                        ? "document.getElementById('panel').hidden=false;" : "";
+                v.evaluateJavascript(startup
+                        + "document.getElementById('save').onclick=()=>Android.save(fileName,cleaned);", null);
                 showTab(getIntent().getStringExtra("tab"));
             }
         });
@@ -110,10 +113,29 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onBackPressed() {
+        // نافذة المحادثة العائمة تُغلق بزر الرجوع، أما التطبيق الكامل فيعود إلى الرئيسية.
+        if (this instanceof Quick) {
+            finish();
+            return;
+        }
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        web.evaluateJavascript(
+                "(function(){var p=document.getElementById('panel');if(p&&!p.hidden){p.hidden=true;return true;}return false;})()",
+                value -> {
+                    if (!"true".equals(value)) MainActivity.super.onBackPressed();
+                });
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         BubbleService.setHidden(true);
-        if (Settings.canDrawOverlays(this)) startForegroundService(new Intent(this, BubbleService.class));
+        boolean robotVisible = getSharedPreferences("look", MODE_PRIVATE).getBoolean("robot_visible", true);
+        if (robotVisible && Settings.canDrawOverlays(this)) startForegroundService(new Intent(this, BubbleService.class));
     }
 
     @Override
@@ -154,8 +176,9 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface
     public void robot(boolean visible) {
+        getSharedPreferences("look", MODE_PRIVATE).edit().putBoolean("robot_visible", visible).apply();
         Intent service = new Intent(this, BubbleService.class);
-        if (visible) startForegroundService(service);
+        if (visible && Settings.canDrawOverlays(this)) startForegroundService(service);
         else stopService(service);
     }
 
