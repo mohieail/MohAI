@@ -1,0 +1,3 @@
+أضف هذا السطر مرة واحدة قبل </body> مباشرة في index.html:
+
+<script src="modules/video-studio-team.js"></script>
